@@ -1,0 +1,101 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server
+  labels:
+    {{- include "coupee.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+spec:
+  replicas: 1
+  # A migration, or a change of a setting of the tenant, breaks a pod still on the previous version.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "coupee.selectorLabels" "server" | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "coupee.selectorLabels" "server" | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        # A changed secret restarts the processes, which read the files of the Secret as they start.
+        checksum/secrets: {{ .Values.secrets | toJson | sha256sum }}
+        checksum/provision: {{ .Files.Get "files/provision.sh" | sha256sum }}
+    spec:
+      {{- include "coupee.podSpec" . | nindent 6 }}
+      initContainers:
+        # Migrates, grants the runtime role, writes the row of the tenant and draws the keys it holds none of: what the
+        # server needs before its first request, and the worker before its first message.
+        - name: provision
+          image: {{ include "coupee.image" . }}
+          command: [sh, /provision/provision.sh]
+          {{- include "coupee.env" (dict "owner" true) | nindent 10 }}
+          {{- include "coupee.containerSecurityContext" . | nindent 10 }}
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          volumeMounts:
+            - { name: secrets, mountPath: /run/secrets/coupee, readOnly: true }
+            - { name: provision, mountPath: /provision, readOnly: true }
+            - { name: state, mountPath: /app/var/keys, subPath: keys }
+            - { name: tmp, mountPath: /tmp }
+      containers:
+        - name: server
+          image: {{ include "coupee.image" . }}
+          # The entrypoint of the image migrates as the owner of the tables again (nothing to do) before Caddy starts.
+          {{- include "coupee.env" (dict "owner" true) | nindent 10 }}
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: admin, containerPort: 8081 }
+          # The check of the image: the discovery document, asked from the loopback address as the gateway would.
+          startupProbe:
+            exec: { command: [docker-healthcheck] }
+            periodSeconds: 10
+            timeoutSeconds: 15
+            failureThreshold: 30
+          readinessProbe:
+            exec: { command: [docker-healthcheck] }
+            periodSeconds: 15
+            timeoutSeconds: 15
+          livenessProbe:
+            exec: { command: [docker-healthcheck] }
+            periodSeconds: 30
+            timeoutSeconds: 15
+          {{- include "coupee.containerSecurityContext" . | nindent 10 }}
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: secrets, mountPath: /run/secrets/coupee, readOnly: true }
+            # The sealed keys, which the worker rotates; the cache pools (replay guards, limits), kept across restarts.
+            - { name: state, mountPath: /app/var/keys, subPath: keys }
+            - { name: state, mountPath: /app/var/share, subPath: share }
+            # Caches: the FIDO metadata, and the kernel of the administration plane, compiled at its first start.
+            - { name: webauthn, mountPath: /app/var/webauthn }
+            - { name: admin-cache, mountPath: /app/var/cache/prod-administration }
+            - { name: caddy-data, mountPath: /data }
+            - { name: caddy-config, mountPath: /config }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: secrets
+          secret: { secretName: coupee, defaultMode: 0440 }
+        - name: provision
+          configMap: { name: coupee-provision }
+        - name: state
+          persistentVolumeClaim: { claimName: coupee-state }
+        - { name: webauthn, emptyDir: { sizeLimit: 64Mi } }
+        - { name: admin-cache, emptyDir: { sizeLimit: 64Mi } }
+        - { name: caddy-data, emptyDir: { sizeLimit: 16Mi } }
+        - { name: caddy-config, emptyDir: { sizeLimit: 16Mi } }
+        - { name: tmp, emptyDir: { sizeLimit: 128Mi } }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coupee-provision
+  labels:
+    {{- include "coupee.labels" . | nindent 4 }}
+data:
+  provision.sh: |
+    {{- .Files.Get "files/provision.sh" | nindent 4 }}

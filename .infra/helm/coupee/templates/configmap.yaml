@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coupee-env
+  labels:
+    {{- include "coupee.labels" . | nindent 4 }}
+data:
+  SERVER_NAME: coupee.cdv-ardennes.fr:8080
+  TLS_TERMINATION: proxy
+  SYMFONY_TRUSTED_PROXIES: private_ranges
+  BEFFROI_ISSUER: https://coupee.cdv-ardennes.fr
+  DEFAULT_URI: https://coupee.cdv-ardennes.fr
+
+  # Never renamed: another slug is another tenant, with other keys and other rows.
+  BEFFROI_TENANT_SLUG: coupee
+  BEFFROI_TENANT_NAME: Coupée
+
+  # The administration API, a site of its own whose worker serves its routes alone. Its host is one level under
+  # cdv-ardennes.fr, which the wildcard certificate of the gateway covers; it is also its identifier in its tokens.
+  CADDY_EXTRA_CONFIG: import administration.Caddyfile
+  ADMINISTRATION_SERVER_NAME: ":8081"
+  BEFFROI_TENANT_ADMINISTRATION_RESOURCE: https://coupee-admin.cdv-ardennes.fr
+  BEFFROI_TENANT_ADMINISTRATORS: '["administrators"]'
+
+  # Clients register themselves with a single-use initial access token, and are kept a year once used, thirty days
+  # when never used (the image says ninety and seven).
+  BEFFROI_REGISTRATION_MODE: initial_access_token
+  BEFFROI_REGISTRATION_KEEP_A_CLIENT_UNUSED_FOR: "31536000"
+  BEFFROI_REGISTRATION_KEEP_A_CLIENT_NEVER_USED_FOR: "2592000"
+
+  BEFFROI_WEB_PUSH_SUBJECT: mailto:coupee@cdv-ardennes.fr
+  BEFFROI_MAIL_SENDER: Coupée <coupee@cdv-ardennes.fr>
+
+  # The secrets are files of the Secret coupee (the workflow writes it), never variables.
+  APP_SECRET_FILE: /run/secrets/coupee/appSecret
+  BEFFROI_DATA_KEY_SECRETS_FILE: /run/secrets/coupee/dataKeySecrets
+  BEFFROI_KMS_DSN_FILE: /run/secrets/coupee/kmsDsn
+  BEFFROI_MAIL_DSN_FILE: /run/secrets/coupee/mailDsn
+  # The master key the DSN names: keys[beffroi-coupee].
+  BEFFROI_KMS_KEY_ID: beffroi-{tenant}

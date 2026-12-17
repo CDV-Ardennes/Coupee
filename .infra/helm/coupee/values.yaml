@@ -1,0 +1,16 @@
+# The secrets of Coupée, and nothing else: everything that changes in a commit is in the templates.
+#
+# Never written here. The workflow gives them from the secrets of the environment "prod" (deploy-coupee.yml); the
+# chart refuses to render without them, or with one that is malformed. They were drawn once and are escrowed outside
+# GitHub (README.md): a new kmsKey or dataKeySecrets leaves every key and every personal datum unreadable for good.
+secrets:
+  # The master key that seals the keys of the tenant and the data keys: 32 bytes, base64url.
+  kmsKey: ""
+  # The secrets that bind the data keys to their rows: a JSON list, the newest first.
+  dataKeySecrets: ""
+  # The secret of the kernel (CSRF tokens, signed links).
+  appSecret: ""
+  # The password of the role the processes connect as (beffroi_runtime): URL-safe, it goes into a URL as it stands.
+  dbRuntimePassword: ""
+  # The transport of the mails, as smtp://user:pass@host:587.
+  mailerDsn: ""

@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  labels:
+    {{- include "coupee.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  # One consumer of the schedule: its timed steps are not written to run twice at once.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "coupee.selectorLabels" "worker" | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "coupee.selectorLabels" "worker" | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        # A changed secret restarts the processes, which read the files of the Secret as they start.
+        checksum/secrets: {{ .Values.secrets | toJson | sha256sum }}
+    spec:
+      {{- include "coupee.podSpec" . | nindent 6 }}
+      initContainers:
+        # The server provisions the tenant: nothing is consumed before the key messages are sealed to exists.
+        - name: wait-for-keys
+          image: {{ include "coupee.image" . }}
+          command:
+            - sh
+            - -c
+            - |
+              until php bin/console beffroi:keys:list --no-ansi 2>/dev/null | grep -q MESSAGE-SEAL; do
+                echo "Waiting for the server to provision the keys of the tenant..."
+                sleep 5
+              done
+          {{- include "coupee.env" (dict "owner" false) | nindent 10 }}
+          {{- include "coupee.containerSecurityContext" . | nindent 10 }}
+          resources:
+            requests: { cpu: 50m, memory: 192Mi }
+            limits: { memory: 384Mi }
+          volumeMounts:
+            - { name: secrets, mountPath: /run/secrets/coupee, readOnly: true }
+            - { name: state, mountPath: /app/var/keys, subPath: keys }
+            - { name: tmp, mountPath: /tmp }
+      containers:
+        - name: worker
+          image: {{ include "coupee.image" . }}
+          # The entrypoint of the image waits for the database, then runs the consumer as its first process. It stops
+          # after an hour or 256 MB, and the kubelet starts it again.
+          args:
+            - php
+            - bin/console
+            - messenger:consume
+            - scheduler_beffroi
+            - async_notifications
+            - async_priority_high
+            - version_raises
+            - async_priority_medium
+            - async_priority_low
+            - --time-limit=3600
+            - --memory-limit=256M
+          {{- include "coupee.env" (dict "owner" false) | nindent 10 }}
+          livenessProbe:
+            exec: { command: [sh, -c, "grep -q messenger:consume /proc/1/cmdline"] }
+            initialDelaySeconds: 30
+            periodSeconds: 60
+          {{- include "coupee.containerSecurityContext" . | nindent 10 }}
+          resources:
+            requests: { cpu: 50m, memory: 192Mi }
+            limits: { memory: 384Mi }
+          volumeMounts:
+            - { name: secrets, mountPath: /run/secrets/coupee, readOnly: true }
+            - { name: state, mountPath: /app/var/keys, subPath: keys }
+            # The GeoLite2 databases, which the worker alone reads; none are downloaded without a MaxMind licence key.
+            - { name: geoip, mountPath: /app/var/geoip }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: secrets
+          secret: { secretName: coupee, defaultMode: 0440 }
+        - name: state
+          persistentVolumeClaim: { claimName: coupee-state }
+        - { name: geoip, emptyDir: { sizeLimit: 256Mi } }
+        - { name: tmp, emptyDir: { sizeLimit: 128Mi } }

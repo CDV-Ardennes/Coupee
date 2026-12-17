@@ -1,0 +1,43 @@
+---
+# The PostgreSQL of Coupée, run by the CloudNativePG operator of the cluster: the Service coupee-db-rw, the Secret
+# coupee-db-app (the role that owns the tables, which migrates) and the runtime role, whose password the workflow
+# writes in the Secret coupee-db-runtime. One instance on longhorn-cnpg: no standby, no backup yet.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: coupee-db
+  labels:
+    {{- include "coupee.labels" . | nindent 4 }}
+  annotations:
+    # "helm uninstall" keeps the database. Deleting it is a deliberate "kubectl delete cluster coupee-db".
+    helm.sh/resource-policy: keep
+spec:
+  instances: 1
+  # The major version of serverVersion in DATABASE_URL, and of the dev stack (compose.yaml).
+  imageName: ghcr.io/cloudnative-pg/postgresql:16-standard-trixie
+  enableSuperuserAccess: false
+  bootstrap:
+    initdb:
+      database: beffroi
+      owner: beffroi
+  managed:
+    roles:
+      # Reads and writes what the processes serve, rewrites no chained record: beffroi:database:grant, run by the
+      # owner of the tables before the server starts.
+      - name: beffroi_runtime
+        ensure: present
+        login: true
+        passwordSecret: { name: coupee-db-runtime }
+  storage:
+    storageClass: longhorn-cnpg
+    size: 2Gi
+  postgresql:
+    # The defaults of PostgreSQL and CloudNativePG keep up to 1.5 GB of WAL, most of a small volume.
+    parameters:
+      max_wal_size: 256MB
+      min_wal_size: 64MB
+      wal_keep_size: 64MB
+      shared_buffers: 64MB
+  resources:
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 256Mi }

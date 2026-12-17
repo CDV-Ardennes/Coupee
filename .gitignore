@@ -1,0 +1,20 @@
+# The local stack (compose.yaml): the mkcert certificate and its key (certs.sh), and the TUI binary (enrol.sh).
+/var/
+/beffroi-tui
+
+# Directories Docker created as root for bind mounts of files that no longer exist.
+/docker/
+
+# Secrets never belong here: the chart reads them from the environment "prod" of GitHub (.infra/helm/coupee/README.md).
+.env
+.env.*
+*.pem
+*.key
+*.crt
+values.local.yaml
+*.secret.yaml
+
+# Editors
+/.idea/
+.vscode/
+*.swp
