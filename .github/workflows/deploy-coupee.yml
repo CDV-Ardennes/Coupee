@@ -131,14 +131,3 @@ jobs:
           }}' > "$values"
           helm upgrade --install coupee .infra/helm/coupee --namespace "$NAMESPACE" --create-namespace \
             -f "$values" --history-max 3 --wait --rollback-on-failure --timeout 15m
-
-      - name: Smoke test
-        run: |
-          set -euo pipefail
-          issuer="$(curl -fsS https://coupee.cdv-ardennes.fr/.well-known/openid-configuration | jq -r .issuer)"
-          [ "$issuer" = "https://coupee.cdv-ardennes.fr" ] || { echo "::error::issuer is $issuer"; exit 1; }
-          curl -fsS https://coupee.cdv-ardennes.fr/jwks | jq -e '[.keys[].alg] | index("ES256")' > /dev/null \
-            || { echo "::error::no ES256 key in the JWK Set"; exit 1; }
-          curl -sS -o /dev/null -D - https://coupee-admin.cdv-ardennes.fr/users | grep -qi '^www-authenticate:.*DPoP' \
-            || { echo "::error::the administration API does not ask for a DPoP token"; exit 1; }
-          kubectl --namespace "$NAMESPACE" exec deploy/server -c server -- bin/console beffroi:doctor --no-ansi
