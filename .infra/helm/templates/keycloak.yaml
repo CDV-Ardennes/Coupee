@@ -1,0 +1,26 @@
+apiVersion: k8s.keycloak.org/v2beta1
+kind: Keycloak
+metadata:
+  name: {{ include "helm.fullname" . }}
+  labels:
+    {{- include "helm.labels" . | nindent 4 }}
+spec:
+  instances: 1
+  http:
+    httpEnabled: true
+  db:
+    vendor: postgres
+    host: {{ include "helm.fullname" $ }}-database-rw
+    database: {{ .Values.database.name }}
+    usernameSecret:
+      name: {{ include "helm.fullname" $ }}-database-secret
+      key: username
+    passwordSecret:
+      name: {{ include "helm.fullname" $ }}-database-secret
+      key: password
+#  http:
+#    tlsSecret: example-tls-secret
+  hostname:
+    hostname: {{ .Values.hostname }}
+  proxy:
+    headers: xforwarded

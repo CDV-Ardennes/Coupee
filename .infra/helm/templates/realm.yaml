@@ -1,0 +1,66 @@
+{{- $fullname := include "helm.fullname" . }}
+{{- $secretName := printf "%s-oidc-clients" $fullname }}
+{{- $existing := lookup "v1" "Secret" .Release.Namespace $secretName }}
+---
+# OIDC client secrets, shared by keycloak-config-cli (realm import) and the apps.
+# Generated on first install, then kept across upgrades.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $secretName }}
+  labels:
+    {{- include "helm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: oidc-clients
+type: Opaque
+data:
+  {{- range $clientId, $client := .Values.realm.clients }}
+  {{- $key := include "realm.clientSecretEnv" $clientId }}
+  {{- if $client.secret }}
+  {{ $key }}: {{ $client.secret | b64enc | quote }}
+  {{- else if and $existing (hasKey $existing.data $key) }}
+  {{ $key }}: {{ index $existing.data $key | quote }}
+  {{- else }}
+  {{ $key }}: {{ randAlphaNum 48 | b64enc | quote }}
+  {{- end }}
+  {{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $fullname }}-realm
+  labels:
+    {{- include "helm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: realm
+data:
+  {{ .Values.realm.name }}.yaml: |
+    realm: {{ .Values.realm.name | quote }}
+    displayName: {{ .Values.realm.displayName | quote }}
+    enabled: true
+    sslRequired: external
+    registrationAllowed: false
+    loginWithEmailAllowed: true
+    duplicateEmailsAllowed: false
+    clients:
+      {{- range $clientId, $client := .Values.realm.clients }}
+      - clientId: {{ $clientId | quote }}
+        name: {{ $client.name | quote }}
+        enabled: true
+        protocol: openid-connect
+        publicClient: false
+        clientAuthenticatorType: client-secret
+        secret: "$(env:{{ include "realm.clientSecretEnv" $clientId }})"
+        standardFlowEnabled: true
+        implicitFlowEnabled: false
+        directAccessGrantsEnabled: false
+        serviceAccountsEnabled: false
+        frontchannelLogout: true
+        rootUrl: {{ $client.rootUrl | quote }}
+        baseUrl: /
+        redirectUris:
+          {{- toYaml $client.redirectUris | nindent 10 }}
+        webOrigins:
+          - "+"
+        attributes:
+          pkce.code.challenge.method: S256
+          post.logout.redirect.uris: "+"
+      {{- end }}

@@ -1,8 +1,0 @@
-apiVersion: v2
-name: coupee
-description: >-
-  Coupée, the OpenID provider of CDV Ardennes (Beffroi): the server, its worker, its PostgreSQL (CloudNativePG) and its
-  routes on the gateway. No values: what changes is changed in a commit.
-type: application
-version: 0.1.0
-appVersion: "0.1"

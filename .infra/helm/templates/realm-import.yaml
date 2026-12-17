@@ -1,0 +1,58 @@
+{{- $fullname := include "helm.fullname" . }}
+# Loads the realm config into Keycloak after every install/upgrade.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $fullname }}-realm-import
+  labels:
+    {{- include "helm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: realm-import
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "0"
+    # Keep the last run around for its logs; replaced on next upgrade.
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        {{- include "helm.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: realm-import
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: keycloak-config-cli
+          image: {{ .Values.keycloakConfigCli.image }}
+          env:
+            - name: KEYCLOAK_URL
+              value: "http://{{ $fullname }}-service:8080"
+            - name: KEYCLOAK_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $fullname }}-initial-admin
+                  key: username
+            - name: KEYCLOAK_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $fullname }}-initial-admin
+                  key: password
+            - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
+              value: "true"
+            - name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT
+              value: {{ .Values.keycloakConfigCli.availabilityTimeout | quote }}
+            - name: IMPORT_FILES_LOCATIONS
+              value: /config/*
+            - name: IMPORT_VARSUBSTITUTION_ENABLED
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: {{ $fullname }}-oidc-clients
+          volumeMounts:
+            - name: realm
+              mountPath: /config
+              readOnly: true
+      volumes:
+        - name: realm
+          configMap:
+            name: {{ $fullname }}-realm

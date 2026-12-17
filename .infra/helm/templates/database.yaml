@@ -1,0 +1,48 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ include "helm.fullname" $ }}-database
+  labels:
+    {{- include "helm.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  imageName: "ghcr.io/cloudnative-pg/postgresql:{{ .Values.database.version }}"
+  instances: 1
+  storage:
+    size: {{ .Values.database.size }}
+  bootstrap:
+    initdb:
+      database: {{ .Values.database.name }}
+      owner:  {{ .Values.database.username }}
+      encoding: 'UTF8'
+      secret:
+        name: {{ include "helm.fullname" $ }}-database-secret
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "helm.fullname" $ }}-database-secret
+  labels:
+    {{- include "helm.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: database-secret
+type: kubernetes.io/basic-auth
+stringData:
+  username: "{{ .Values.database.username }}"
+  password: "{{ .Values.database.password }}"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "helm.fullname" $ }}-database-dsn
+  labels:
+    {{- include "helm.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: database-dsn
+type: Opaque
+stringData:
+  DATABASE_HOST: "{{ include "helm.fullname" $ }}-database-rw"
+  DATABASE_PORT: "5432"
+  DATABASE_NAME: "{{ .Values.database.name }}"
+  DATABASE_USERNAME: "{{ .Values.database.username }}"
+  DATABASE_PASSWORD: "{{ .Values.database.password }}"
+  DATABASE_URL: "postgresql://{{ .Values.database.username }}:{{ .Values.database.password }}@{{ include "helm.fullname" $ }}-database-rw:5432/{{ .Values.database.name }}?serverVersion={{ .Values.database.version }}&charset=utf8"
