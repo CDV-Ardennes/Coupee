@@ -24,7 +24,7 @@ prepare_minikube:
 .PHONY: helm_up
 helm_up:
 	@helm dependency build ./.infra/helm
-	@helm upgrade --install coupee ./.infra/helm --namespace coupee --wait --force-conflicts
+	@helm upgrade --install coupee ./.infra/helm --namespace coupee --create-namespace --wait --timeout 10m --force-conflicts
 
 .PHONY: helm_down
 helm_down:
@@ -41,9 +41,9 @@ run: start_minikube prepare_minikube helm_up
 
 .PHONY: keycloak_admin_password
 keycloak_admin_password:
-	@kubectl get secret --namespace coupee coupee-initial-admin -o jsonpath='{.data.username}' | base64 --decode
+	@kubectl get secret --namespace coupee coupee-admin -o jsonpath='{.data.username}' | base64 --decode
 	@echo
-	@kubectl get secret --namespace coupee coupee-initial-admin -o jsonpath='{.data.password}' | base64 --decode
+	@kubectl get secret --namespace coupee coupee-admin -o jsonpath='{.data.password}' | base64 --decode
 
 .PHONY: oidc_client_secrets
 oidc_client_secrets:

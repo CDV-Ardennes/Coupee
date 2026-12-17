@@ -6,6 +6,9 @@ metadata:
     {{- include "helm.labels" . | nindent 4 }}
 spec:
   instances: 1
+  bootstrapAdmin:
+    service:
+      secret: {{ include "helm.fullname" . }}-bootstrap-client
   http:
     httpEnabled: true
   db:

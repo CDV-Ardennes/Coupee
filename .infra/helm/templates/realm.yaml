@@ -1,6 +1,39 @@
 {{- $fullname := include "helm.fullname" . }}
 {{- $secretName := printf "%s-oidc-clients" $fullname }}
 {{- $existing := lookup "v1" "Secret" .Release.Namespace $secretName }}
+{{- $bootstrapName := printf "%s-bootstrap-client" $fullname }}
+{{- $bootstrap := lookup "v1" "Secret" .Release.Namespace $bootstrapName }}
+---
+# Bootstrap admin service client, created by the operator on first boot.
+# Used by keycloak-config-cli to log in. Secret generated once, then kept.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $bootstrapName }}
+  labels:
+    {{- include "helm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: bootstrap-client
+type: Opaque
+data:
+  client-id: {{ "keycloak-config-cli" | b64enc | quote }}
+  {{- if and $bootstrap (hasKey $bootstrap.data "client-secret") }}
+  client-secret: {{ index $bootstrap.data "client-secret" | quote }}
+  {{- else }}
+  client-secret: {{ randAlphaNum 48 | b64enc | quote }}
+  {{- end }}
+---
+# Permanent master realm admin (human), managed by keycloak-config-cli.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $fullname }}-admin
+  labels:
+    {{- include "helm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: admin
+type: kubernetes.io/basic-auth
+stringData:
+  username: {{ required "admin.username is required" .Values.admin.username | quote }}
+  password: {{ required "admin.password is required" .Values.admin.password | quote }}
 ---
 # OIDC client secrets, shared by keycloak-config-cli (realm import) and the apps.
 # Generated on first install, then kept across upgrades.
@@ -32,6 +65,21 @@ metadata:
     {{- include "helm.labels" . | nindent 4 }}
     app.kubernetes.io/component: realm
 data:
+  # Permanent admin from <release>-admin. Password is reset on every import.
+  master.yaml: |
+    realm: master
+    users:
+      - username: "$(env:ADMIN_USERNAME)"
+        enabled: true
+        realmRoles:
+          - admin
+        credentials:
+          - type: password
+            value: "$(env:ADMIN_PASSWORD)"
+            temporary: false
+      # Temporary admin user the operator always creates: disabled, unused.
+      - username: "$(env:TEMP_ADMIN_USERNAME)"
+        enabled: false
   {{ .Values.realm.name }}.yaml: |
     realm: {{ .Values.realm.name | quote }}
     displayName: {{ .Values.realm.displayName | quote }}
@@ -57,7 +105,7 @@ data:
         rootUrl: {{ $client.rootUrl | quote }}
         baseUrl: /
         redirectUris:
-          {{- toYaml $client.redirectUris | nindent 10 }}
+          - {{ printf "%s/oidc/check" (trimSuffix "/" $client.rootUrl) | quote }}
         webOrigins:
           - "+"
         attributes:

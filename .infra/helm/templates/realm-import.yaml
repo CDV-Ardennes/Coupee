@@ -27,16 +27,33 @@ spec:
           env:
             - name: KEYCLOAK_URL
               value: "http://{{ $fullname }}-service:8080"
-            - name: KEYCLOAK_USER
+            - name: KEYCLOAK_GRANTTYPE
+              value: client_credentials
+            - name: KEYCLOAK_CLIENTID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $fullname }}-bootstrap-client
+                  key: client-id
+            - name: KEYCLOAK_CLIENTSECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $fullname }}-bootstrap-client
+                  key: client-secret
+            - name: ADMIN_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $fullname }}-admin
+                  key: username
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $fullname }}-admin
+                  key: password
+            - name: TEMP_ADMIN_USERNAME
               valueFrom:
                 secretKeyRef:
                   name: {{ $fullname }}-initial-admin
                   key: username
-            - name: KEYCLOAK_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ $fullname }}-initial-admin
-                  key: password
             - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
               value: "true"
             - name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT
@@ -45,6 +62,9 @@ spec:
               value: /config/*
             - name: IMPORT_VARSUBSTITUTION_ENABLED
               value: "true"
+            # Checksum is computed before var substitution: secret changes would be skipped.
+            - name: IMPORT_CACHE_ENABLED
+              value: "false"
           envFrom:
             - secretRef:
                 name: {{ $fullname }}-oidc-clients
