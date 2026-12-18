@@ -38,7 +38,8 @@ keycloakVersion: 26.8.3
 
 keycloakConfigCli:
   # The tag is <version>-<major of keycloakVersion>: the latest build of keycloak-config-cli for that Keycloak.
-  repository: adorsys/keycloak-config-cli
+  # Fully qualified: CRI-O on OKE refuses short names.
+  repository: docker.io/adorsys/keycloak-config-cli
   version: 6.6.0
   availabilityTimeout: 540s
 
