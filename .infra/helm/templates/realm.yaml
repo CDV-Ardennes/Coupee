@@ -243,7 +243,11 @@ data:
         rootUrl: {{ $client.rootUrl | quote }}
         baseUrl: /
         redirectUris:
-          - {{ printf "%s/oidc/check" (trimSuffix "/" $client.rootUrl) | quote }}
+          {{- range $root := prepend $.Values.realm.localRootUrls $client.rootUrl }}
+          {{- range $client.redirectPaths | default (list "/oidc/check") }}
+          - {{ printf "%s%s" (trimSuffix "/" $root) . | quote }}
+          {{- end }}
+          {{- end }}
           {{- range $.Values.realm.localRedirectUris }}
           - {{ . | quote }}
           {{- end }}

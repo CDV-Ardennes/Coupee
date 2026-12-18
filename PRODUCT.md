@@ -29,7 +29,7 @@ Coupée is not a product users choose or learn. Its name is not hidden, but user
 
 ## Operating Context
 
-- **Entry point:** each app redirects to Coupée to sign in (authorization code flow with PKCE, confidential clients), then Coupée sends the user back to `<app>/oidc/check`.
+- **Entry point:** each app redirects to Coupée to sign in (authorization code flow with PKCE, confidential clients), then Coupée sends the user back to `<app>/oidc/check` (Benevolio: also `<app>/a/*`).
 - **Pages users see:** sign-in, errors, and later account recovery and registration. Emails from Coupée go through the realm's SMTP server.
 - **Apps and their hosts:** Bosco (bosco.cdv-ardennes.fr), Layline (layline.cdv-ardennes.fr), Benevolio (benevolat.cvvfcm.fr).
 - **Hosting:** Coupée runs at coupee.cdv-ardennes.fr, on the club's Kubernetes cluster (Oracle OKE, ARM64), as a Keycloak managed by the Keycloak operator.
