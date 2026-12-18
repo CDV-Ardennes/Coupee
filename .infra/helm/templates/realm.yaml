@@ -90,6 +90,13 @@ data:
   # Permanent admin from <release>-admin. Password is reset on every import.
   master.yaml: |
     realm: master
+    # The admin login wears the Coupée theme (.infra/keycloak/themes/coupee), which speaks French only: the admin
+    # console follows in French.
+    loginTheme: coupee
+    internationalizationEnabled: true
+    supportedLocales:
+      - fr
+    defaultLocale: fr
     users:
       - username: "$(env:ADMIN_USERNAME)"
         email: "$(env:ADMIN_EMAIL)"
@@ -108,6 +115,13 @@ data:
     realm: {{ .Values.realm.name | quote }}
     displayName: {{ .Values.realm.displayName | quote }}
     enabled: true
+    # The themes of the Keycloak image of Coupée (.infra/keycloak/themes): coupee when no app is known, coupee-<app>
+    # on the login of each app (login_theme of its client). French only.
+    loginTheme: coupee
+    internationalizationEnabled: true
+    supportedLocales:
+      - fr
+    defaultLocale: fr
     sslRequired: external
     registrationAllowed: false
     loginWithEmailAllowed: true
@@ -154,6 +168,7 @@ data:
         webOrigins:
           - "+"
         attributes:
+          login_theme: {{ $client.loginTheme | default (printf "coupee-%s" $clientId) | quote }}
           pkce.code.challenge.method: S256
           post.logout.redirect.uris: "+"
       {{- end }}

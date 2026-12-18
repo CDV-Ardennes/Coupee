@@ -6,6 +6,22 @@ metadata:
     {{- include "helm.labels" . | nindent 4 }}
 spec:
   instances: 1
+  {{- with .Values.keycloak.image }}
+  {{- if .tag }}
+  # Built ahead with the options of the operator (.infra/keycloak/Dockerfile).
+  image: "{{ .repository }}:{{ .tag }}"
+  startOptimized: true
+  {{- end }}
+  {{- with .pullPolicy }}
+  # The operator keeps the pull policy of the first container of the pod template, and sets Always otherwise.
+  unsupported:
+    podTemplate:
+      spec:
+        containers:
+          - name: keycloak
+            imagePullPolicy: {{ . }}
+  {{- end }}
+  {{- end }}
   bootstrapAdmin:
     service:
       secret: {{ include "helm.fullname" . }}-bootstrap-client

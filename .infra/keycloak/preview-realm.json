@@ -1,0 +1,48 @@
+{
+  "realm": "coupee",
+  "displayName": "Coupée",
+  "enabled": true,
+  "loginTheme": "coupee",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr"],
+  "defaultLocale": "fr",
+  "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": true,
+  "clients": [
+    {
+      "clientId": "bosco",
+      "name": "Bosco",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["*"],
+      "attributes": { "login_theme": "coupee-bosco", "pkce.code.challenge.method": "S256" }
+    },
+    {
+      "clientId": "layline",
+      "name": "Layline",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["*"],
+      "attributes": { "login_theme": "coupee-layline", "pkce.code.challenge.method": "S256" }
+    },
+    {
+      "clientId": "benevolio",
+      "name": "Benevolio",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["*"],
+      "attributes": { "login_theme": "coupee-benevolio", "pkce.code.challenge.method": "S256" }
+    }
+  ],
+  "users": [
+    {
+      "username": "preview",
+      "email": "preview@example.com",
+      "emailVerified": true,
+      "firstName": "Pré",
+      "lastName": "Visualisation",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "preview", "temporary": false }]
+    }
+  ]
+}

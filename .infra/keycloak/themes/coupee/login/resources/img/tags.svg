@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-96 94 626 848">
+<!--
+  Coupée: the opening in the side of a ship where one goes aboard, and the gangway that leads to it. One way aboard
+  every app of CDV Voile Ardennes. Drawn like the tags of Bosco: two flat shapes in the gradients of the CDV Voile
+  Ardennes logo, the hull in blue, the gangway in red; the purple is where they overlap, and the cleats of the gangway
+  are cut through it like the hole of a tag.
+-->
+<defs>
+<radialGradient id="blue" cx="0.1" cy="1" r="1.2"><stop offset="0" stop-color="#34448C"/><stop offset="0.18" stop-color="#2D5698"/><stop offset="0.6" stop-color="#237CB4"/><stop offset="1" stop-color="#229DCB"/></radialGradient>
+<linearGradient id="red" x1="0.8" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#F25655"/><stop offset="0.45" stop-color="#ED1C24"/><stop offset="1" stop-color="#910F14"/></linearGradient>
+<linearGradient id="purple" x2="0" y2="1"><stop offset="0" stop-color="#301D63"/><stop offset="1" stop-color="#3D1758"/></linearGradient>
+<!-- The hull, side on, bow to the right: the sheer rising to the bow with the coupée cut into it, the raked stem, the keel. -->
+<path id="hull" transform="translate(110 540) rotate(-8)" d="M-560,-150Q-200,-130 26,-158Q40,-160 40,-146L40,-70Q40,-56 54,-56L126,-56Q140,-56 140,-70L140,-162Q140,-176 154,-180Q260,-200 322,-236Q346,-248 342,-222Q306,40 186,186Q164,212 130,214Q-200,236 -560,250Z"/>
+<!-- The gangway: a plank rising from the quay into the coupée, its cleats cut through. -->
+<path id="gangway" fill-rule="evenodd" transform="translate(353 555) rotate(26)" d="M-180,-10Q-180,-28 -162,-28L162,-28Q180,-28 180,-10L180,10Q180,28 162,28L-162,28Q-180,28 -180,10ZM-126,-15h12v30h-12ZM-66,-15h12v30h-12ZM-6,-15h12v30h-12ZM54,-15h12v30h-12ZM114,-15h12v30h-12Z"/>
+<clipPath id="overlap"><use href="#hull"/></clipPath>
+</defs>
+<use href="#hull" fill="url(#blue)"/>
+<use href="#gangway" fill="url(#red)"/>
+<use href="#gangway" fill="url(#purple)" clip-path="url(#overlap)"/>
+</svg>

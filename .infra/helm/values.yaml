@@ -43,9 +43,20 @@ keycloakConfigCli:
   version: 6.6.0
   availabilityTimeout: 540s
 
+# The Keycloak image of Coupée (.infra/keycloak): Keycloak and the login themes. The CI pushes one per commit, tagged
+# with the commit hash, and gives that hash as the tag; make helm_up builds the tag "dev" in minikube. An empty tag runs
+# the image of the operator, without the themes.
+keycloak:
+  image:
+    repository: ghcr.io/cdv-ardennes/coupee
+    tag: ""
+    # Empty: the policy of the operator (Always). make helm_up sets Never: the "dev" image only exists in minikube.
+    pullPolicy: ""
+
 realm:
   name: coupee
   displayName: Coupée
+  # Each client logs in with the theme coupee-<id> (.infra/keycloak/themes), unless loginTheme says otherwise.
   clients:
     bosco:
       name: Bosco

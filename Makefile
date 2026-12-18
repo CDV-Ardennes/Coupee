@@ -1,6 +1,14 @@
 # Version of Keycloak: of the operator on minikube, and of keycloak-config-cli (keycloakVersion in the chart).
 KEYCLOAK_VERSION ?= 26.8.3
 
+# The Keycloak image of Coupée (.infra/keycloak): the image of the CI, with the tag "dev", built by the Docker of the host
+# and loaded into minikube (whatever its container runtime), never pushed. The tag doesn't change with the themes: keycloak_reload restarts Keycloak on a new build.
+KEYCLOAK_IMAGE_REPOSITORY ?= ghcr.io/cdv-ardennes/coupee
+KEYCLOAK_IMAGE_TAG ?= dev
+# The preview of the login themes (theme_preview), outside of minikube.
+THEME_PREVIEW_PORT ?= 8181
+THEME_PREVIEW_AUTH = http://localhost:$(THEME_PREVIEW_PORT)/realms/coupee/protocol/openid-connect/auth?response_type=code&scope=openid&redirect_uri=http://localhost:$(THEME_PREVIEW_PORT)/&code_challenge=abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG&code_challenge_method=S256&client_id=
+
 .PHONY: start_minikube
 start_minikube:
 	minikube start \
@@ -24,10 +32,21 @@ prepare_minikube:
 	@helm upgrade --install traefik traefik/traefik --namespace traefik --values ./.infra/traefik/values.yaml --wait
 	@helm upgrade --install keycloak-operator oci://quay.io/keycloak/keycloak-operator-helm --version $(KEYCLOAK_VERSION) --namespace keycloak-operator --create-namespace
 
+.PHONY: keycloak_image
+keycloak_image:
+	@docker build --build-arg KEYCLOAK_VERSION=$(KEYCLOAK_VERSION) -t $(KEYCLOAK_IMAGE_REPOSITORY):$(KEYCLOAK_IMAGE_TAG) .infra/keycloak
+	@minikube image load --overwrite $(KEYCLOAK_IMAGE_REPOSITORY):$(KEYCLOAK_IMAGE_TAG)
+
 .PHONY: helm_up
-helm_up:
+helm_up: keycloak_image
 	@helm dependency build ./.infra/helm
-	@helm upgrade --install coupee ./.infra/helm --namespace coupee --create-namespace --set-string keycloakVersion=$(KEYCLOAK_VERSION) --wait --timeout 10m --force-conflicts
+	@helm upgrade --install coupee ./.infra/helm --namespace coupee --create-namespace --set-string keycloakVersion=$(KEYCLOAK_VERSION) --set-string keycloak.image.repository=$(KEYCLOAK_IMAGE_REPOSITORY) --set-string keycloak.image.tag=$(KEYCLOAK_IMAGE_TAG) --set-string keycloak.image.pullPolicy=Never --wait --timeout 10m --force-conflicts
+
+# Rebuilds the image and restarts Keycloak on it (the operator recreates the pod), after a change of a theme.
+.PHONY: keycloak_reload
+keycloak_reload: keycloak_image
+	@kubectl delete pod --namespace coupee --selector app=keycloak,app.kubernetes.io/instance=coupee --ignore-not-found
+	@kubectl wait --namespace coupee --for=condition=Ready pod --selector app=keycloak,app.kubernetes.io/instance=coupee --timeout 5m
 
 .PHONY: helm_down
 helm_down:
@@ -51,3 +70,23 @@ keycloak_admin_password:
 .PHONY: oidc_client_secrets
 oidc_client_secrets:
 	@kubectl get secret --namespace coupee coupee-oidc-clients -o go-template='{{range $$k, $$v := .data}}{{$$k}}={{$$v | base64decode}}{{"\n"}}{{end}}'
+
+# A Keycloak in Docker with the themes mounted and the preview realm (.infra/keycloak/preview-realm.json): a change of a
+# template, a stylesheet or a message shows on reload. The user preview / preview logs in.
+.PHONY: theme_preview
+theme_preview:
+	@docker rm -f coupee-theme-preview > /dev/null 2>&1 || true
+	@docker run -d --name coupee-theme-preview -p $(THEME_PREVIEW_PORT):8080 \
+		-v "$(CURDIR)/.infra/keycloak/themes:/opt/keycloak/themes:ro" \
+		-v "$(CURDIR)/.infra/keycloak/preview-realm.json:/opt/keycloak/data/import/coupee.json:ro" \
+		-e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+		quay.io/keycloak/keycloak:$(KEYCLOAK_VERSION) start-dev --import-realm > /dev/null
+	@until curl -sf -o /dev/null http://localhost:$(THEME_PREVIEW_PORT)/realms/coupee; do sleep 2; done
+	@echo "Bosco:     $(THEME_PREVIEW_AUTH)bosco"
+	@echo "Layline:   $(THEME_PREVIEW_AUTH)layline"
+	@echo "Benevolio: $(THEME_PREVIEW_AUTH)benevolio"
+	@echo "Coupée:    http://localhost:$(THEME_PREVIEW_PORT)/realms/coupee/account"
+
+.PHONY: theme_preview_stop
+theme_preview_stop:
+	@docker rm -f coupee-theme-preview > /dev/null 2>&1 || true

@@ -3,9 +3,9 @@ name: Deploy
 on:
   push:
     branches: [ main ]
-    paths: [ '.infra/helm/**', '.github/workflows/deploy.yaml' ]
+    paths: [ '.infra/helm/**', '.infra/keycloak/**', '.github/workflows/deploy.yaml' ]
   pull_request:
-    paths: [ '.infra/helm/**', '.github/workflows/deploy.yaml' ]
+    paths: [ '.infra/helm/**', '.infra/keycloak/**', '.github/workflows/deploy.yaml' ]
   workflow_dispatch: ~
 
 # A run on main is never cancelled: cancelling "helm upgrade" leaves the release in "pending-upgrade".
@@ -54,11 +54,54 @@ jobs:
                 -schema-location default \
                 -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' -
 
-  # Each push on main that changes the chart deploys https://coupee.cdv-ardennes.fr.
+  # The Keycloak of Coupée with its login themes (.infra/keycloak). The workers of the cluster are ARM64: a push builds
+  # both platforms and pushes; a pull request builds amd64 only, to stay fast, and pushes nothing.
+  image:
+    name: Keycloak image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - if: github.event_name != 'pull_request'
+        uses: docker/setup-qemu-action@v4
+
+      - uses: docker/setup-buildx-action@v4
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/cdv-ardennes/coupee
+          # The commit: the deploy job gives the same hash to the chart (keycloak.image.tag).
+          tags: |
+            type=raw,value=${{ github.sha }}
+
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .infra/keycloak
+          platforms: ${{ github.event_name != 'pull_request' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
+          push: ${{ github.event_name != 'pull_request' }}
+          build-args: |
+            KEYCLOAK_VERSION=${{ env.KEYCLOAK_VERSION }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # Each push on main that changes the chart or the image deploys https://coupee.cdv-ardennes.fr.
   deploy:
     name: Deploy
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [ chart ]
+    needs: [ chart, image ]
     # KEYCLOAK_ADMIN_* and SMTP_* are secrets of the environment "prod", which only the branch main can deploy.
     # The OCI ones and OKE_KUBECONFIG are secrets of the organisation.
     environment:
@@ -164,8 +207,12 @@ jobs:
 
       # The release keeps its values: --history-max bounds the revisions that hold a rotated secret.
       - name: Helm upgrade
+        env:
+          # The tag the image job pushed.
+          KEYCLOAK_IMAGE_TAG: ${{ github.sha }}
         run: |
           trap 'rm -f "$RUNNER_TEMP/secrets.json"' EXIT
           helm upgrade --install coupee .infra/helm --namespace "$NAMESPACE" --create-namespace \
             -f .infra/helm/values-prod.yaml -f "$RUNNER_TEMP/secrets.json" --set-string keycloakVersion="$KEYCLOAK_VERSION" \
+            --set-string keycloak.image.tag="$KEYCLOAK_IMAGE_TAG" \
             --history-max 3 --wait --rollback-on-failure --timeout 15m
