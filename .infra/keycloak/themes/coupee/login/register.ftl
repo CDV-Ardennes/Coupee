@@ -1,8 +1,9 @@
 <#--
   Coupée: the sign up, in the style of the login. A copy of keycloak.v2/login/register.ftl (Keycloak 26.8.3): the
   fields of the user profile (email, first name, last name: the email is the username) then the password, and one
-  button. The link back to the login is under the bib (template.ftl), like the one to sign up under the login. Update
-  it from the new keycloak.v2 template on a Keycloak upgrade.
+  button, then the identity providers (Google) like on the login. The link back to the login is under the bib
+  (template.ftl), like the one to sign up under the login. Update it from the new keycloak.v2 template on a Keycloak
+  upgrade.
 -->
 <#import "template.ftl" as layout>
 <#import "field.ftl" as field>
@@ -10,6 +11,7 @@
 <#import "user-profile-commons.ftl" as userProfileCommons>
 <#import "register-commons.ftl" as registerCommons>
 <#import "password-validation.ftl" as validator>
+<#import "social-providers.ftl" as identityProviders>
 <@layout.registrationLayout displayMessage=messagesPerField.exists('global'); section>
 <!-- template: register.ftl -->
 
@@ -65,6 +67,11 @@
         <#if passwordRequired??>
             <@validator.templates/>
             <@validator.script field="password"/>
+        </#if>
+    <#-- "Continuer avec Google" under the form, like on the login (login.ftl): a Google login creates the account. -->
+    <#elseif section = "socialProviders">
+        <#if social?? && social.providers?? && social.providers?has_content>
+            <@identityProviders.show social=social/>
         </#if>
     </#if>
 </@layout.registrationLayout>

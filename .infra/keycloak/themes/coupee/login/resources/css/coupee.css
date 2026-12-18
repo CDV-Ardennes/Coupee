@@ -488,6 +488,24 @@ body.coupee {
     text-align: center;
 }
 
+/* The legal pages of Coupée, on a second line under the links of the app: smaller, quieter. */
+.public-footer__legal {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: inherit;
+    gap: 0 var(--space-4);
+}
+
+.public-footer__legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    color: var(--color-rail-muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+}
+
 /* PatternFly 5 of keycloak.v2, restyled with the tokens of Bosco. */
 
 /* The globals of PatternFly, in light and dark: the components that the rules below don't restyle still match. */
@@ -750,4 +768,65 @@ body.coupee {
 
 .coupee .kc-login-tooltip:hover .kc-tooltip-text {
     opacity: 1;
+}
+
+/* "ou", between the form and the identity providers. */
+.coupee .kc-login-divider {
+    margin: var(--space-4) 0;
+    color: var(--color-muted);
+}
+
+.coupee .kc-login-divider::before,
+.coupee .kc-login-divider::after {
+    border-bottom-color: var(--color-line);
+}
+
+.coupee .kc-login-divider > span {
+    color: inherit;
+    font-size: var(--text-sm);
+}
+
+/*
+ * "Continuer avec Google": the button of Google's branding guidelines, not the navy of Bosco. The colour "G" on the
+ * left, the label centred, Google's neutral colours (light: white, grey border; dark: #131314). The height and the
+ * radius of the other buttons.
+ */
+.coupee #kc-social-providers ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.coupee #kc-social-providers li {
+    padding: 0;
+}
+
+.coupee #social-google {
+    --pf-v5-c-button--m-tertiary--BackgroundColor: light-dark(#fff, #131314);
+    --pf-v5-c-button--m-tertiary--hover--BackgroundColor: light-dark(#f8f9fa, #1f1f20);
+    --pf-v5-c-button--m-tertiary--Color: light-dark(#1f1f1f, #e3e3e3);
+    --pf-v5-c-button--m-tertiary--hover--Color: light-dark(#1f1f1f, #e3e3e3);
+    --pf-v5-c-button--m-tertiary--after--BorderColor: light-dark(#747775, #8e918f);
+    --pf-v5-c-button--m-tertiary--hover--after--BorderColor: light-dark(#747775, #8e918f);
+    --pf-v5-c-button--m-tertiary--after--BorderWidth: 1px;
+    --pf-v5-c-button--after--BorderRadius: var(--radius-control);
+    position: relative;
+    justify-content: center !important;
+    gap: var(--space-3);
+    min-height: var(--target-min);
+    border-radius: var(--radius-control);
+    font-size: var(--text-md);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.coupee #social-google img {
+    width: 18px;
+    height: 18px;
+}
+
+.coupee #social-google > span {
+    margin: 0 !important;
 }

@@ -78,6 +78,10 @@ spec:
             - secretRef:
                 name: {{ $fullname }}-mailer
             {{- end }}
+            {{- if .Values.google.clientId }}
+            - secretRef:
+                name: {{ $fullname }}-google
+            {{- end }}
           volumeMounts:
             - name: realm
               mountPath: /config

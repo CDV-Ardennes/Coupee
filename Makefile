@@ -7,6 +7,9 @@ KEYCLOAK_IMAGE_REPOSITORY ?= ghcr.io/cdv-ardennes/coupee
 KEYCLOAK_IMAGE_TAG ?= dev
 # The preview of the login themes (theme_preview), outside of minikube.
 THEME_PREVIEW_PORT ?= 8181
+# The Google login of the preview: GOOGLE_AUTH_CLIENT_ID and GOOGLE_AUTH_CLIENT_SECRET from the environment, when set
+# (the OAuth client then needs the redirect URI http://localhost:8181/realms/coupee/broker/google/endpoint). Without
+# them, the button shows and Google refuses the login.
 # Mailpit of the preview: catches the emails of the sign up (the check of the address).
 THEME_PREVIEW_MAIL_PORT ?= 8182
 THEME_PREVIEW_AUTH = http://localhost:$(THEME_PREVIEW_PORT)/realms/coupee/protocol/openid-connect/auth?response_type=code&scope=openid&redirect_uri=http://localhost:$(THEME_PREVIEW_PORT)/&code_challenge=abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG&code_challenge_method=S256&client_id=
@@ -85,6 +88,7 @@ theme_preview:
 		-v "$(CURDIR)/.infra/keycloak/themes:/opt/keycloak/themes:ro" \
 		-v "$(CURDIR)/.infra/keycloak/preview-realm.json:/opt/keycloak/data/import/coupee.json:ro" \
 		-e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+		-e GOOGLE_AUTH_CLIENT_ID -e GOOGLE_AUTH_CLIENT_SECRET \
 		quay.io/keycloak/keycloak:$(KEYCLOAK_VERSION) start-dev --import-realm > /dev/null
 	@until curl -sf -o /dev/null http://localhost:$(THEME_PREVIEW_PORT)/realms/coupee; do sleep 2; done
 	@echo "Bosco:     $(THEME_PREVIEW_AUTH)bosco"

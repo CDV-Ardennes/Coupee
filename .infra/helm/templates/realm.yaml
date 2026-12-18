@@ -78,6 +78,23 @@ stringData:
   SMTP_USERNAME: {{ .Values.mailer.username | quote }}
   SMTP_PASSWORD: {{ .Values.mailer.password | quote }}
 {{- end }}
+{{- with .Values.google }}
+{{- if .clientId }}
+---
+# OAuth client of the Google login.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $fullname }}-google
+  labels:
+    {{- include "helm.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: google
+type: Opaque
+stringData:
+  GOOGLE_CLIENT_ID: {{ .clientId | quote }}
+  GOOGLE_CLIENT_SECRET: {{ required "google.clientSecret is required with google.clientId" .clientSecret | quote }}
+{{- end }}
+{{- end }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -150,6 +167,64 @@ data:
       auth: "false"
       {{- end }}
     {{- end }}
+    {{- end }}
+    {{- if .Values.google.clientId }}
+    # "Continuer avec Google". The address Google gives is verified (trustEmail). On a first Google login, an address
+    # unknown to Coupée creates the account, a known one links Google to that account at once (auto-link flow below).
+    identityProviders:
+      - alias: google
+        providerId: google
+        displayName: Google
+        enabled: true
+        trustEmail: true
+        firstBrokerLoginFlowAlias: google first broker login
+        config:
+          clientId: "$(env:GOOGLE_CLIENT_ID)"
+          clientSecret: "$(env:GOOGLE_CLIENT_SECRET)"
+          defaultScope: openid profile email
+          syncMode: IMPORT
+          guiOrder: "1"
+    # The first broker login of Keycloak, with the account linked without confirmation when its address exists: Google
+    # verifies the addresses of its accounts.
+    authenticationFlows:
+      - alias: google first broker login
+        description: "First Google login: creates the account, or links Google to the account with the same address."
+        providerId: basic-flow
+        topLevel: true
+        builtIn: false
+        authenticationExecutions:
+          # Asks the first and last name only when Google doesn't give them.
+          - authenticator: idp-review-profile
+            authenticatorConfig: google review profile
+            requirement: REQUIRED
+            priority: 10
+            authenticatorFlow: false
+            userSetupAllowed: false
+          - flowAlias: google user creation or linking
+            requirement: REQUIRED
+            priority: 20
+            authenticatorFlow: true
+            userSetupAllowed: false
+      - alias: google user creation or linking
+        description: "A new address creates the account, a known one links to it."
+        providerId: basic-flow
+        topLevel: false
+        builtIn: false
+        authenticationExecutions:
+          - authenticator: idp-create-user-if-unique
+            requirement: ALTERNATIVE
+            priority: 10
+            authenticatorFlow: false
+            userSetupAllowed: false
+          - authenticator: idp-auto-link
+            requirement: ALTERNATIVE
+            priority: 20
+            authenticatorFlow: false
+            userSetupAllowed: false
+    authenticatorConfig:
+      - alias: google review profile
+        config:
+          update.profile.on.first.login: missing
     {{- end }}
     clients:
       {{- range $clientId, $client := .Values.realm.clients }}

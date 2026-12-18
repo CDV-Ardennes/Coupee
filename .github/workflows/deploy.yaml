@@ -37,7 +37,8 @@ jobs:
         run: |
           jq -n --arg p "$(openssl rand -hex 24)" '{
             admin: {password: $p, email: "admin@example.com"},
-            mailer: {host: "smtp.example.com", port: 587, encryption: "starttls", username: "ci", password: $p}
+            mailer: {host: "smtp.example.com", port: 587, encryption: "starttls", username: "ci", password: $p},
+            google: {clientId: "ci.apps.googleusercontent.com", clientSecret: $p}
           }' > "$RUNNER_TEMP/secrets.json"
 
       - name: Lint
@@ -174,12 +175,18 @@ jobs:
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          GOOGLE_AUTH_CLIENT_ID: ${{ secrets.GOOGLE_AUTH_CLIENT_ID }}
+          GOOGLE_AUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_AUTH_CLIENT_SECRET }}
         run: |
           umask 077
           python3 - > "$RUNNER_TEMP/secrets.json" <<'EOF'
           import json, os, sys
 
-          names = ("KEYCLOAK_ADMIN_PASSWORD", "KEYCLOAK_ADMIN_EMAIL", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD")
+          names = (
+              "KEYCLOAK_ADMIN_PASSWORD", "KEYCLOAK_ADMIN_EMAIL",
+              "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD",
+              "GOOGLE_AUTH_CLIENT_ID", "GOOGLE_AUTH_CLIENT_SECRET",
+          )
           missing = [name for name in names if not os.environ.get(name, "").strip()]
           if missing:
               sys.exit(f"::error::Missing or empty secrets: {', '.join(missing)}.")
@@ -201,6 +208,10 @@ jobs:
                   "encryption": "ssl" if port == 465 else "starttls",
                   "username": os.environ["SMTP_USER"],
                   "password": os.environ["SMTP_PASSWORD"],
+              },
+              "google": {
+                  "clientId": os.environ["GOOGLE_AUTH_CLIENT_ID"].strip(),
+                  "clientSecret": os.environ["GOOGLE_AUTH_CLIENT_SECRET"].strip(),
               },
           }, sys.stdout)
           EOF

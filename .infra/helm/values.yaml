@@ -33,6 +33,14 @@ mailer:
   from: coupee@cdv-ardennes.fr
   fromDisplayName: Coupée
 
+# "Continuer avec Google" on the realm, for every client. Empty clientId: no Google login (on minikube, Google can't
+# redirect to keycloak.minikube, which isn't a public domain). The OAuth client at Google needs the redirect URI
+# https://<hostname>/realms/<realm>/broker/google/endpoint. In CI: the secrets GOOGLE_AUTH_CLIENT_ID and
+# GOOGLE_AUTH_CLIENT_SECRET of the repository.
+google:
+  clientId: ""
+  clientSecret: ""
+
 # Version of Keycloak the operator of the cluster runs. In CI: the variable KEYCLOAK_VERSION of the organisation.
 keycloakVersion: 26.8.3
 

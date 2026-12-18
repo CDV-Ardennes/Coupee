@@ -305,8 +305,10 @@
                     <a href="${properties["coupeeFooterLink." + key]}">${msg("coupeeFooterLink." + key)}</a>
                 </#list>
             </#if>
-            <a href="${url.resourcesPath}/legal/confidentialite.html">${msg("coupeePrivacyLink")}</a>
-            <a href="${url.resourcesPath}/legal/conditions-utilisation.html">${msg("coupeeTermsLink")}</a>
+            <span class="public-footer__legal">
+                <a href="${url.resourcesPath}/legal/confidentialite.html">${msg("coupeePrivacyLink")}</a>
+                <a href="${url.resourcesPath}/legal/conditions-utilisation.html">${msg("coupeeTermsLink")}</a>
+            </span>
         </nav>
         <#if (properties.coupeePublisher!"true") == "true">
             <a class="publisher" href="https://www.cdv-ardennes.fr">
