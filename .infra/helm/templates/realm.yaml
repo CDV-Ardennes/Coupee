@@ -252,5 +252,7 @@ data:
         attributes:
           login_theme: {{ $client.loginTheme | default (printf "coupee-%s" $clientId) | quote }}
           pkce.code.challenge.method: S256
-          post.logout.redirect.uris: "+"
+          # Any page of the site of the app (its home, usually), not only the redirect URIs ("+"). Keycloak separates
+          # the URIs with "##".
+          post.logout.redirect.uris: {{ prepend $.Values.realm.localPostLogoutRedirectUris (printf "%s/*" (trimSuffix "/" $client.rootUrl)) | join "##" | quote }}
       {{- end }}

@@ -70,6 +70,10 @@ realm:
   localRedirectUris:
     - https://localhost/oidc/check
     - "https://localhost:*"
+  # After logout, an app may send back to any page of its site (<rootUrl>/*), or of the apps in development.
+  localPostLogoutRedirectUris:
+    - https://localhost/*
+    - "https://localhost:*"
   # Each client logs in with the theme coupee-<id> (.infra/keycloak/themes), unless loginTheme says otherwise.
   clients:
     bosco:
