@@ -56,6 +56,12 @@ keycloak:
 realm:
   name: coupee
   displayName: Coupée
+  # Redirect URIs accepted by every client besides <rootUrl>/oidc/check: the apps in development (Symfony Docker, on
+  # https://localhost and any HTTPS_PORT). Keycloak ignores the port of http://localhost only, not of https: hence the
+  # wildcard after the colon, which can't match another host (localhost.example.com, localhost:1@example.com).
+  localRedirectUris:
+    - https://localhost/oidc/check
+    - "https://localhost:*"
   # Each client logs in with the theme coupee-<id> (.infra/keycloak/themes), unless loginTheme says otherwise.
   clients:
     bosco:

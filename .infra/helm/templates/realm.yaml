@@ -169,6 +169,9 @@ data:
         baseUrl: /
         redirectUris:
           - {{ printf "%s/oidc/check" (trimSuffix "/" $client.rootUrl) | quote }}
+          {{- range $.Values.realm.localRedirectUris }}
+          - {{ . | quote }}
+          {{- end }}
         webOrigins:
           - "+"
         attributes:
