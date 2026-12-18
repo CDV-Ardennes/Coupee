@@ -298,13 +298,16 @@
     </main>
 
     <footer class="login__footer public-footer">
-        <#if (properties.coupeeFooterLinks!"")?has_content>
-            <nav class="public-footer__links" aria-label="${msg("coupeeFooterLabel")}">
+        <#-- The links of the app, then the legal pages of Coupée, the same for every app (resources/legal). -->
+        <nav class="public-footer__links" aria-label="${msg("coupeeFooterLabel")}">
+            <#if (properties.coupeeFooterLinks!"")?has_content>
                 <#list properties.coupeeFooterLinks?split(" ") as key>
                     <a href="${properties["coupeeFooterLink." + key]}">${msg("coupeeFooterLink." + key)}</a>
                 </#list>
-            </nav>
-        </#if>
+            </#if>
+            <a href="${url.resourcesPath}/legal/confidentialite.html">${msg("coupeePrivacyLink")}</a>
+            <a href="${url.resourcesPath}/legal/conditions-utilisation.html">${msg("coupeeTermsLink")}</a>
+        </nav>
         <#if (properties.coupeePublisher!"true") == "true">
             <a class="publisher" href="https://www.cdv-ardennes.fr">
                 <span class="publisher__label">${msg("coupeeProvidedBy")}</span>

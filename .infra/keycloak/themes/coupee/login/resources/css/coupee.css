@@ -369,6 +369,125 @@ body.coupee {
     }
 }
 
+/*
+ * The legal pages (resources/legal/*.html): static pages of the theme, linked from the footer of the login. The same
+ * tokens, a navy band with the name, the text on a bib that reads well, and the footer of the login.
+ */
+/* The login gets it from PatternFly, that the legal pages don't load. */
+.legal,
+.legal *,
+.legal *::before,
+.legal *::after {
+    box-sizing: border-box;
+}
+
+.legal {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+}
+
+.legal__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding: max(var(--space-4), var(--safe-top)) max(var(--space-4), var(--safe-right)) var(--space-4) max(var(--space-4), var(--safe-left));
+    background-color: var(--color-rail);
+    color: var(--color-rail-text);
+}
+
+.legal__brand {
+    color: #fff;
+    font-size: var(--text-xl);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+.coupee .legal__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    color: var(--color-rail-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+.legal__main {
+    display: grid;
+    justify-items: center;
+    padding: var(--space-6) max(var(--space-4), var(--safe-right)) var(--space-7) max(var(--space-4), var(--safe-left));
+}
+
+.legal__doc {
+    width: 100%;
+    max-width: 42rem;
+    gap: var(--space-3);
+    padding: calc(var(--band) + var(--space-5)) var(--space-5) var(--space-6);
+}
+
+.legal__doc h1 {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+.legal__updated {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+}
+
+.legal__doc h2 {
+    margin: var(--space-5) 0 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.legal__doc :is(p, ul, address) {
+    margin: 0;
+}
+
+.legal__doc ul {
+    display: grid;
+    gap: var(--space-1);
+    padding-left: 1.25rem;
+}
+
+.legal__doc address {
+    font-style: normal;
+}
+
+.legal__footer {
+    display: flex;
+    justify-content: center;
+    padding: var(--space-4) max(var(--space-4), var(--safe-right)) max(var(--space-4), var(--safe-bottom)) max(var(--space-4), var(--safe-left));
+    background-color: var(--color-rail);
+    font-weight: 600;
+}
+
+.legal__footer :focus-visible,
+.legal__header :focus-visible {
+    outline-color: #fff;
+}
+
+.public-footer__links a[aria-current="page"] {
+    text-decoration-thickness: 2px;
+}
+
+/* Under the button of the sign up: what creating an account accepts. */
+.coupee .login__legal {
+    margin-top: var(--space-3);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    text-align: center;
+}
+
 /* PatternFly 5 of keycloak.v2, restyled with the tokens of Bosco. */
 
 /* The globals of PatternFly, in light and dark: the components that the rules below don't restyle still match. */

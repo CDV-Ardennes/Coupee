@@ -57,6 +57,9 @@
                     <@buttons.button id="kc-submit" label="doRegister" />
                 </@buttons.actionGroup>
             </#if>
+
+            <#-- What the sign up accepts, at the moment of the sign up (RGPD, article 13). -->
+            <p class="login__legal">${kcSanitize(msg("coupeeRegisterLegal", url.resourcesPath + "/legal/conditions-utilisation.html", url.resourcesPath + "/legal/confidentialite.html"))?no_esc}</p>
         </form>
 
         <#if passwordRequired??>
