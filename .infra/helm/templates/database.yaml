@@ -1,48 +1,67 @@
+{{- $fullname := include "helm.fullname" . }}
+{{- $existing := lookup "v1" "Secret" .Release.Namespace (printf "%s-database-secret" $fullname) }}
+{{- $password := .Values.database.password }}
+{{- if not $password }}
+{{- if and $existing (hasKey $existing.data "password") }}
+{{- $password = index $existing.data "password" | b64dec }}
+{{- else }}
+{{- $password = randAlphaNum 32 }}
+{{- end }}
+{{- end }}
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: {{ include "helm.fullname" $ }}-database
+  name: {{ $fullname }}-database
   labels:
     {{- include "helm.labels" $ | nindent 4 }}
     app.kubernetes.io/component: database
+  annotations:
+    # "helm uninstall" keeps the database. Deleting it is a deliberate "kubectl delete cluster".
+    helm.sh/resource-policy: keep
 spec:
   imageName: "ghcr.io/cloudnative-pg/postgresql:{{ .Values.database.version }}"
   instances: 1
   storage:
     size: {{ .Values.database.size }}
+    {{- with .Values.database.storageClass }}
+    storageClass: {{ . }}
+    {{- end }}
   bootstrap:
     initdb:
       database: {{ .Values.database.name }}
       owner:  {{ .Values.database.username }}
       encoding: 'UTF8'
       secret:
-        name: {{ include "helm.fullname" $ }}-database-secret
+        name: {{ $fullname }}-database-secret
 ---
 apiVersion: v1
 kind: Secret
 metadata:
-  name: {{ include "helm.fullname" $ }}-database-secret
+  name: {{ $fullname }}-database-secret
   labels:
     {{- include "helm.labels" $ | nindent 4 }}
     app.kubernetes.io/component: database-secret
+  annotations:
+    # Kept with the database it opens.
+    helm.sh/resource-policy: keep
 type: kubernetes.io/basic-auth
 stringData:
-  username: "{{ .Values.database.username }}"
-  password: "{{ .Values.database.password }}"
+  username: {{ .Values.database.username | quote }}
+  password: {{ $password | quote }}
 ---
 apiVersion: v1
 kind: Secret
 metadata:
-  name: {{ include "helm.fullname" $ }}-database-dsn
+  name: {{ $fullname }}-database-dsn
   labels:
     {{- include "helm.labels" $ | nindent 4 }}
     app.kubernetes.io/component: database-dsn
 type: Opaque
 stringData:
-  DATABASE_HOST: "{{ include "helm.fullname" $ }}-database-rw"
+  DATABASE_HOST: "{{ $fullname }}-database-rw"
   DATABASE_PORT: "5432"
   DATABASE_NAME: "{{ .Values.database.name }}"
   DATABASE_USERNAME: "{{ .Values.database.username }}"
-  DATABASE_PASSWORD: "{{ .Values.database.password }}"
-  DATABASE_URL: "postgresql://{{ .Values.database.username }}:{{ .Values.database.password }}@{{ include "helm.fullname" $ }}-database-rw:5432/{{ .Values.database.name }}?serverVersion={{ .Values.database.version }}&charset=utf8"
+  DATABASE_PASSWORD: {{ $password | quote }}
+  DATABASE_URL: "postgresql://{{ .Values.database.username }}:{{ $password | urlquery }}@{{ $fullname }}-database-rw:5432/{{ .Values.database.name }}?serverVersion={{ .Values.database.version }}&charset=utf8"

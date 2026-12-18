@@ -1,0 +1,171 @@
+name: Deploy
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ '.infra/helm/**', '.github/workflows/deploy.yaml' ]
+  pull_request:
+    paths: [ '.infra/helm/**', '.github/workflows/deploy.yaml' ]
+  workflow_dispatch: ~
+
+# A run on main is never cancelled: cancelling "helm upgrade" leaves the release in "pending-upgrade".
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  HELM_VERSION: v4.2.2
+  # The version of Keycloak the operator of the cluster runs (cdv-kubernetes-cluster).
+  KEYCLOAK_VERSION: ${{ vars.KEYCLOAK_VERSION }}
+
+jobs:
+  chart:
+    name: Helm chart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/setup-helm@v5
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      # Throwaway secrets that pass the checks of the chart: the job renders it, nothing is deployed.
+      - name: Draw throwaway secrets
+        run: |
+          jq -n --arg p "$(openssl rand -hex 24)" '{
+            admin: {password: $p, email: "admin@example.com"},
+            mailer: {host: "smtp.example.com", port: 587, encryption: "starttls", username: "ci", password: $p}
+          }' > "$RUNNER_TEMP/secrets.json"
+
+      - name: Lint
+        run: |
+          helm lint .infra/helm
+          helm lint .infra/helm -f .infra/helm/values-prod.yaml -f "$RUNNER_TEMP/secrets.json" \
+            --set-string keycloakVersion="$KEYCLOAK_VERSION"
+
+      - name: Validate against the schemas of Kubernetes, CloudNativePG, Keycloak and the Gateway API
+        run: |
+          helm template coupee .infra/helm --namespace coupee \
+            -f .infra/helm/values-prod.yaml -f "$RUNNER_TEMP/secrets.json" --set-string keycloakVersion="$KEYCLOAK_VERSION" \
+            | docker run --rm -i ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary \
+                -schema-location default \
+                -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' -
+
+  # Each push on main that changes the chart deploys https://coupee.cdv-ardennes.fr.
+  deploy:
+    name: Deploy
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [ chart ]
+    # KEYCLOAK_ADMIN_* and SMTP_* are secrets of the environment "prod", which only the branch main can deploy.
+    # The OCI ones and OKE_KUBECONFIG are secrets of the organisation.
+    environment:
+      name: prod
+      url: https://coupee.cdv-ardennes.fr
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-coupee
+      cancel-in-progress: false
+    env:
+      # The OCI CLI prints a warning about the label of the key on each token request.
+      SUPPRESS_LABEL_WARNING: 'True'
+      NAMESPACE: coupee
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/setup-helm@v5
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      # The kubeconfig runs "oci ce cluster generate-token".
+      - name: Install and configure the OCI CLI
+        env:
+          OCI_USER_OCID: ${{ secrets.OCI_USER_OCID }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
+          OCI_REGION: ${{ secrets.OCI_REGION }}
+          OCI_API_KEY: ${{ secrets.OCI_API_KEY }}
+        run: |
+          curl -fsSL -o install.sh https://raw.githubusercontent.com/oracle/oci-cli/master/scripts/install/install.sh
+          bash install.sh --accept-all-defaults
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+          mkdir -p ~/.oci
+          umask 077
+          cat > ~/.oci/config <<EOF
+          [DEFAULT]
+          user=$OCI_USER_OCID
+          fingerprint=$OCI_FINGERPRINT
+          tenancy=$OCI_TENANCY_OCID
+          region=$OCI_REGION
+          key_file=$HOME/.oci/key.pem
+          EOF
+          # The secret holds the PEM key in base64.
+          base64 -d <<< "$OCI_API_KEY" > ~/.oci/key.pem
+          openssl pkey -in ~/.oci/key.pem -noout
+
+      - name: Write the kubeconfig
+        env:
+          OKE_KUBECONFIG: ${{ secrets.OKE_KUBECONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          umask 077
+          printf '%s\n' "$OKE_KUBECONFIG" > ~/.kube/config
+
+      # The operators of Keycloak and CloudNativePG belong to the cluster (cdv-kubernetes-cluster): this workflow only
+      # deploys Coupée, and fails early when one is missing rather than halfway through "helm upgrade".
+      - name: Check the operators of the cluster
+        run: |
+          for crd in keycloaks.k8s.keycloak.org clusters.postgresql.cnpg.io httproutes.gateway.networking.k8s.io; do
+            kubectl get crd "$crd" > /dev/null || { echo "::error::The CRD $crd is missing: install its operator on the cluster."; exit 1; }
+          done
+
+      # The secrets reach Helm in a file, never on a command line. The chart refuses to render a missing one.
+      - name: Write the secret values
+        env:
+          KEYCLOAK_ADMIN_PASSWORD: ${{ secrets.KEYCLOAK_ADMIN_PASSWORD }}
+          KEYCLOAK_ADMIN_EMAIL: ${{ secrets.KEYCLOAK_ADMIN_EMAIL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        run: |
+          umask 077
+          python3 - > "$RUNNER_TEMP/secrets.json" <<'EOF'
+          import json, os, sys
+
+          names = ("KEYCLOAK_ADMIN_PASSWORD", "KEYCLOAK_ADMIN_EMAIL", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD")
+          missing = [name for name in names if not os.environ.get(name, "").strip()]
+          if missing:
+              sys.exit(f"::error::Missing or empty secrets: {', '.join(missing)}.")
+
+          port = os.environ["SMTP_PORT"].strip()
+          if not port.isdigit():
+              sys.exit("::error::SMTP_PORT must be a number.")
+          port = int(port)
+
+          json.dump({
+              "admin": {
+                  "password": os.environ["KEYCLOAK_ADMIN_PASSWORD"],
+                  "email": os.environ["KEYCLOAK_ADMIN_EMAIL"].strip(),
+              },
+              "mailer": {
+                  "host": os.environ["SMTP_HOST"].strip(),
+                  "port": port,
+                  # 465 is SMTP over TLS; 25 and 587 upgrade with STARTTLS.
+                  "encryption": "ssl" if port == 465 else "starttls",
+                  "username": os.environ["SMTP_USER"],
+                  "password": os.environ["SMTP_PASSWORD"],
+              },
+          }, sys.stdout)
+          EOF
+
+      # The release keeps its values: --history-max bounds the revisions that hold a rotated secret.
+      - name: Helm upgrade
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/secrets.json"' EXIT
+          helm upgrade --install coupee .infra/helm --namespace "$NAMESPACE" --create-namespace \
+            -f .infra/helm/values-prod.yaml -f "$RUNNER_TEMP/secrets.json" --set-string keycloakVersion="$KEYCLOAK_VERSION" \
+            --history-max 3 --wait --rollback-on-failure --timeout 15m

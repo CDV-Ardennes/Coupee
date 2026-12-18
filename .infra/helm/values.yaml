@@ -1,19 +1,45 @@
 hostname: keycloak.minikube
 
+# Traefik Gateway the routes attach to: HTTPS on listener `websecure`, redirect to HTTPS on listener `web`.
+gateway:
+  name: traefik-gateway
+  namespace: traefik
+
 # Permanent master realm admin (human). Override password outside local dev.
 admin:
   username: admin
   password: '!ChangeMe!'
+  email: admin@example.com
 
 database:
   name: coupee
   username: coupee
-  password: coupee
+  # Empty: drawn once, then kept in the <release>-database-secret Secret.
+  password: ""
   version: 18
   size: 1Gi
+  # Empty: default StorageClass of the cluster.
+  storageClass: ""
+
+# SMTP server of the realm (password reset, email verification). Disabled: Keycloak sends no mail.
+mailer:
+  enabled: false
+  host: ""
+  port: 587
+  username: ""
+  password: ""
+  # starttls | ssl | none
+  encryption: starttls
+  from: coupee@cdv-ardennes.fr
+  fromDisplayName: Coupée
+
+# Version of Keycloak the operator of the cluster runs. In CI: the variable KEYCLOAK_VERSION of the organisation.
+keycloakVersion: 26.8.3
 
 keycloakConfigCli:
-  image: adorsys/keycloak-config-cli:6.6.0-26.8.1
+  # The tag is <version>-<major of keycloakVersion>: the latest build of keycloak-config-cli for that Keycloak.
+  repository: adorsys/keycloak-config-cli
+  version: 6.6.0
   availabilityTimeout: 540s
 
 realm:

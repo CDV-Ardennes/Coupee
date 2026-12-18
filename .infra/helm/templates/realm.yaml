@@ -13,6 +13,9 @@ metadata:
   labels:
     {{- include "helm.labels" . | nindent 4 }}
     app.kubernetes.io/component: bootstrap-client
+  annotations:
+    # Keycloak keeps this client secret in its database: the Secret must outlive the release.
+    helm.sh/resource-policy: keep
 type: Opaque
 data:
   client-id: {{ "keycloak-config-cli" | b64enc | quote }}
@@ -34,6 +37,7 @@ type: kubernetes.io/basic-auth
 stringData:
   username: {{ required "admin.username is required" .Values.admin.username | quote }}
   password: {{ required "admin.password is required" .Values.admin.password | quote }}
+  email: {{ required "admin.email is required" .Values.admin.email | quote }}
 ---
 # OIDC client secrets, shared by keycloak-config-cli (realm import) and the apps.
 # Generated on first install, then kept across upgrades.
@@ -44,6 +48,9 @@ metadata:
   labels:
     {{- include "helm.labels" . | nindent 4 }}
     app.kubernetes.io/component: oidc-clients
+  annotations:
+    # The apps are configured with these secrets: the Secret must outlive the release.
+    helm.sh/resource-policy: keep
 type: Opaque
 data:
   {{- range $clientId, $client := .Values.realm.clients }}
@@ -56,6 +63,21 @@ data:
   {{ $key }}: {{ randAlphaNum 48 | b64enc | quote }}
   {{- end }}
   {{- end }}
+{{- if .Values.mailer.enabled }}
+---
+# SMTP credentials of the realm mailer.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $fullname }}-mailer
+  labels:
+    {{- include "helm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mailer
+type: Opaque
+stringData:
+  SMTP_USERNAME: {{ .Values.mailer.username | quote }}
+  SMTP_PASSWORD: {{ .Values.mailer.password | quote }}
+{{- end }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -70,6 +92,8 @@ data:
     realm: master
     users:
       - username: "$(env:ADMIN_USERNAME)"
+        email: "$(env:ADMIN_EMAIL)"
+        emailVerified: true
         enabled: true
         realmRoles:
           - admin
@@ -88,6 +112,27 @@ data:
     registrationAllowed: false
     loginWithEmailAllowed: true
     duplicateEmailsAllowed: false
+    {{- with .Values.mailer }}
+    {{- if .enabled }}
+    {{- if not (has .encryption (list "starttls" "ssl" "none")) }}
+    {{- fail "mailer.encryption must be starttls, ssl or none" }}
+    {{- end }}
+    smtpServer:
+      host: {{ required "mailer.host is required" .host | quote }}
+      port: {{ .port | toString | quote }}
+      from: {{ required "mailer.from is required" .from | quote }}
+      fromDisplayName: {{ .fromDisplayName | quote }}
+      ssl: {{ eq .encryption "ssl" | toString | quote }}
+      starttls: {{ eq .encryption "starttls" | toString | quote }}
+      {{- if .username }}
+      auth: "true"
+      user: "$(env:SMTP_USERNAME)"
+      password: "$(env:SMTP_PASSWORD)"
+      {{- else }}
+      auth: "false"
+      {{- end }}
+    {{- end }}
+    {{- end }}
     clients:
       {{- range $clientId, $client := .Values.realm.clients }}
       - clientId: {{ $clientId | quote }}

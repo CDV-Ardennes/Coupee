@@ -23,7 +23,8 @@ spec:
       restartPolicy: Never
       containers:
         - name: keycloak-config-cli
-          image: {{ .Values.keycloakConfigCli.image }}
+          {{- $keycloak := semver (required "keycloakVersion is required" .Values.keycloakVersion | toString) }}
+          image: "{{ .Values.keycloakConfigCli.repository }}:{{ .Values.keycloakConfigCli.version }}-{{ $keycloak.Major }}"
           env:
             - name: KEYCLOAK_URL
               value: "http://{{ $fullname }}-service:8080"
@@ -49,6 +50,11 @@ spec:
                 secretKeyRef:
                   name: {{ $fullname }}-admin
                   key: password
+            - name: ADMIN_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $fullname }}-admin
+                  key: email
             - name: TEMP_ADMIN_USERNAME
               valueFrom:
                 secretKeyRef:
@@ -68,6 +74,10 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ $fullname }}-oidc-clients
+            {{- if .Values.mailer.enabled }}
+            - secretRef:
+                name: {{ $fullname }}-mailer
+            {{- end }}
           volumeMounts:
             - name: realm
               mountPath: /config

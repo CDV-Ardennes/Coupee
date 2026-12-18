@@ -1,0 +1,21 @@
+# Production on OKE (deploy.yaml), which also sets keycloakVersion from the variable KEYCLOAK_VERSION. The secrets are not here: the workflow passes them in a second values file:
+# admin.{password,email} and mailer.{host,port,username,password,encryption}, from the secrets of the environment "prod".
+hostname: coupee.cdv-ardennes.fr
+
+gateway:
+  name: main
+  namespace: traefik
+
+admin:
+  # From the secrets KEYCLOAK_ADMIN_PASSWORD and KEYCLOAK_ADMIN_EMAIL: the chart refuses to render without them.
+  password: ""
+  email: ""
+
+database:
+  storageClass: longhorn-cnpg
+  size: 2Gi
+
+mailer:
+  enabled: true
+  # A sender the SMTP provider has verified.
+  from: coupee@cdv-ardennes.fr
