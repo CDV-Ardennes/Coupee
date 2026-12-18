@@ -123,7 +123,11 @@ data:
       - fr
     defaultLocale: fr
     sslRequired: external
-    registrationAllowed: false
+    # Anyone can sign up from the login of any app: an email (also the username), a first and last name, a password.
+    # The account works once its email is verified.
+    registrationAllowed: true
+    registrationEmailAsUsername: true
+    verifyEmail: true
     loginWithEmailAllowed: true
     duplicateEmailsAllowed: false
     {{- with .Values.mailer }}

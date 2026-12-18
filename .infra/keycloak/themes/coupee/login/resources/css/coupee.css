@@ -255,11 +255,24 @@ body.coupee {
     overflow-wrap: anywhere;
 }
 
-.coupee .login__contact {
+.coupee .login__switch {
     max-width: 26rem;
     margin-top: var(--space-4);
     font-size: var(--text-sm);
     text-align: center;
+}
+
+/* "Check your inbox": the address stands out, the hint before the resend is quieter. */
+.coupee .login__email {
+    color: var(--color-ink);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.coupee .login__hint {
+    margin-top: var(--space-3);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
 }
 
 .login__footer {
@@ -442,7 +455,8 @@ body.coupee {
     box-shadow: 0 0 0 2px var(--color-plate), 0 0 0 4px var(--color-brand);
 }
 
-.coupee .pf-v5-c-form-control.pf-m-error {
+/* The fields of the user profile (sign up) mark their error with aria-invalid only, not pf-m-error. */
+.coupee .pf-v5-c-form-control:is(.pf-m-error, :has(> [aria-invalid="true"])) {
     --pf-v5-c-form-control--before--BorderTopColor: var(--color-red);
     --pf-v5-c-form-control--before--BorderRightColor: var(--color-red);
     --pf-v5-c-form-control--before--BorderBottomColor: var(--color-red);
@@ -467,6 +481,16 @@ body.coupee {
 /* The password and its "show" button: one field, the button inside its border. */
 .coupee .pf-v5-c-input-group {
     border-radius: var(--radius-control);
+    transition: box-shadow var(--duration) var(--ease);
+}
+
+/* The ring of the focus goes around the field and its button, not the field alone. */
+.coupee .pf-v5-c-input-group .pf-v5-c-form-control:focus-within {
+    box-shadow: none;
+}
+
+.coupee .pf-v5-c-input-group:has(.pf-v5-c-form-control:focus-within) {
+    box-shadow: 0 0 0 2px var(--color-plate), 0 0 0 4px var(--color-brand);
 }
 
 .coupee .pf-v5-c-button.pf-m-control {
@@ -585,4 +609,26 @@ body.coupee {
     margin-top: var(--space-3);
     font-size: var(--text-sm);
     text-align: center;
+}
+
+/* "Restart login", next to the email when asked to log in again: its tooltip opens above the button, not on its right
+   beyond the bib and the page. */
+.coupee .kc-login-tooltip .kc-tooltip-text {
+    top: auto;
+    right: 0;
+    bottom: calc(100% + var(--space-2));
+    left: auto;
+    border-radius: var(--radius-control);
+    background-color: var(--color-ink);
+    color: var(--color-plate);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+}
+
+.coupee .kc-login-tooltip .kc-tooltip-text::after {
+    display: none;
+}
+
+.coupee .kc-login-tooltip:hover .kc-tooltip-text {
+    opacity: 1;
 }

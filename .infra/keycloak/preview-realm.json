@@ -7,7 +7,19 @@
   "supportedLocales": ["fr"],
   "defaultLocale": "fr",
   "loginWithEmailAllowed": true,
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "verifyEmail": true,
   "resetPasswordAllowed": true,
+  "smtpServer": {
+    "host": "coupee-theme-preview-mail",
+    "port": "1025",
+    "from": "coupee@cdv-ardennes.fr",
+    "fromDisplayName": "Coupée",
+    "auth": "false",
+    "ssl": "false",
+    "starttls": "false"
+  },
   "clients": [
     {
       "clientId": "bosco",

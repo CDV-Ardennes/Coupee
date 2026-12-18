@@ -7,6 +7,8 @@ KEYCLOAK_IMAGE_REPOSITORY ?= ghcr.io/cdv-ardennes/coupee
 KEYCLOAK_IMAGE_TAG ?= dev
 # The preview of the login themes (theme_preview), outside of minikube.
 THEME_PREVIEW_PORT ?= 8181
+# Mailpit of the preview: catches the emails of the sign up (the check of the address).
+THEME_PREVIEW_MAIL_PORT ?= 8182
 THEME_PREVIEW_AUTH = http://localhost:$(THEME_PREVIEW_PORT)/realms/coupee/protocol/openid-connect/auth?response_type=code&scope=openid&redirect_uri=http://localhost:$(THEME_PREVIEW_PORT)/&code_challenge=abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG&code_challenge_method=S256&client_id=
 
 .PHONY: start_minikube
@@ -75,8 +77,11 @@ oidc_client_secrets:
 # template, a stylesheet or a message shows on reload. The user preview / preview logs in.
 .PHONY: theme_preview
 theme_preview:
-	@docker rm -f coupee-theme-preview > /dev/null 2>&1 || true
-	@docker run -d --name coupee-theme-preview -p $(THEME_PREVIEW_PORT):8080 \
+	@docker rm -f coupee-theme-preview coupee-theme-preview-mail > /dev/null 2>&1 || true
+	@docker network create coupee-theme-preview > /dev/null 2>&1 || true
+	@docker run -d --name coupee-theme-preview-mail --network coupee-theme-preview -p $(THEME_PREVIEW_MAIL_PORT):8025 \
+		docker.io/axllent/mailpit > /dev/null
+	@docker run -d --name coupee-theme-preview --network coupee-theme-preview -p $(THEME_PREVIEW_PORT):8080 \
 		-v "$(CURDIR)/.infra/keycloak/themes:/opt/keycloak/themes:ro" \
 		-v "$(CURDIR)/.infra/keycloak/preview-realm.json:/opt/keycloak/data/import/coupee.json:ro" \
 		-e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
@@ -86,7 +91,9 @@ theme_preview:
 	@echo "Layline:   $(THEME_PREVIEW_AUTH)layline"
 	@echo "Benevolio: $(THEME_PREVIEW_AUTH)benevolio"
 	@echo "Coupée:    http://localhost:$(THEME_PREVIEW_PORT)/realms/coupee/account"
+	@echo "Emails:    http://localhost:$(THEME_PREVIEW_MAIL_PORT)"
 
 .PHONY: theme_preview_stop
 theme_preview_stop:
-	@docker rm -f coupee-theme-preview > /dev/null 2>&1 || true
+	@docker rm -f coupee-theme-preview coupee-theme-preview-mail > /dev/null 2>&1 || true
+	@docker network rm coupee-theme-preview > /dev/null 2>&1 || true

@@ -278,7 +278,8 @@
           <div class="${properties.kcLoginMainFooter!}">
               <#nested "socialProviders">
 
-              <#if displayInfo>
+              <#-- The info of the login is the link to sign up: it goes under the bib (login__switch below). -->
+              <#if displayInfo && pageId != "login">
                   <div id="kc-info" class="${properties.kcLoginMainFooterBand!} ${properties.kcFormClass}">
                       <div id="kc-info-wrapper" class="${properties.kcLoginMainFooterBandItem!}">
                           <#nested "info">
@@ -288,8 +289,11 @@
           </div>
       </div>
 
-      <#if (properties.coupeeContactUrl!"")?has_content>
-          <p class="login__contact">${msg("coupeeNoAccount")} <a href="${properties.coupeeContactUrl}">${msg("coupeeContact")}</a></p>
+      <#-- Under the bib, like the "No account yet?" line of Bosco: from the login to the sign up, and back. -->
+      <#if pageId == "login" && realm.password && realm.registrationAllowed && !registrationDisabled??>
+          <p class="login__switch">${msg("noAccount")} <a href="${url.registrationUrl}">${msg("coupeeRegisterLink")}</a></p>
+      <#elseif pageId == "register">
+          <p class="login__switch">${msg("coupeeHaveAccount")} <a href="${url.loginUrl}">${msg("coupeeLoginLink")}</a></p>
       </#if>
     </main>
 
