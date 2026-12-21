@@ -76,8 +76,11 @@ realm:
   localPostLogoutRedirectUris:
     - https://localhost/*
     - "https://localhost:*"
-  # Each client logs in with the theme coupee-<id> (.infra/keycloak/themes), unless loginTheme says otherwise. It
-  # accepts the redirect URIs <rootUrl><path> for each of its redirectPaths (default: /oidc/check).
+  # Each client logs in with the theme coupee-<id> (.infra/keycloak/themes), unless loginTheme says otherwise.
+  # - A web app (confidential, with a secret in <fullname>-oidc-clients) accepts the redirect URIs <rootUrl><path> for
+  #   each of its redirectPaths (default: /oidc/check).
+  # - A mobile app (public: true) can't keep a secret: no secret, PKCE only. It accepts its redirectUris, after login
+  #   and after logout.
   clients:
     bosco:
       name: Bosco
@@ -91,3 +94,20 @@ realm:
       redirectPaths:
         - /oidc/check
         - /a/*
+    # Sillage: the back-office and its API, then the Expo app.
+    sillage:
+      name: Sillage
+      rootUrl: https://sillage.cdv-ardennes.fr
+      loginTheme: coupee
+    sillage-app:
+      name: Sillage
+      public: true
+      loginTheme: coupee
+      # Its access tokens are for the API of Sillage too: "sillage" in their aud claim.
+      audiences:
+        - sillage
+      redirectUris:
+        # The scheme of the app (app.json), in a development or store build.
+        - fr.cdvardennes.sillage://*
+        # Expo Go, in development.
+        - exp://*

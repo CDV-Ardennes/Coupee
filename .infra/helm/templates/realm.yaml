@@ -54,6 +54,7 @@ metadata:
 type: Opaque
 data:
   {{- range $clientId, $client := .Values.realm.clients }}
+  {{- if not $client.public }}
   {{- $key := include "realm.clientSecretEnv" $clientId }}
   {{- if $client.secret }}
   {{ $key }}: {{ $client.secret | b64enc | quote }}
@@ -61,6 +62,7 @@ data:
   {{ $key }}: {{ index $existing.data $key | quote }}
   {{- else }}
   {{ $key }}: {{ randAlphaNum 48 | b64enc | quote }}
+  {{- end }}
   {{- end }}
   {{- end }}
 {{- if .Values.mailer.enabled }}
@@ -232,13 +234,22 @@ data:
         name: {{ $client.name | quote }}
         enabled: true
         protocol: openid-connect
-        publicClient: false
-        clientAuthenticatorType: client-secret
-        secret: "$(env:{{ include "realm.clientSecretEnv" $clientId }})"
         standardFlowEnabled: true
         implicitFlowEnabled: false
         directAccessGrantsEnabled: false
         serviceAccountsEnabled: false
+        {{- if $client.public }}
+        # A mobile app: no secret to keep, PKCE stands in for it.
+        publicClient: true
+        redirectUris:
+          {{- range required (printf "realm.clients.%s.redirectUris is required for a public client" $clientId) $client.redirectUris }}
+          - {{ . | quote }}
+          {{- end }}
+        webOrigins: []
+        {{- else }}
+        publicClient: false
+        clientAuthenticatorType: client-secret
+        secret: "$(env:{{ include "realm.clientSecretEnv" $clientId }})"
         frontchannelLogout: true
         rootUrl: {{ $client.rootUrl | quote }}
         baseUrl: /
@@ -253,10 +264,29 @@ data:
           {{- end }}
         webOrigins:
           - "+"
+        {{- end }}
+        {{- with $client.audiences }}
+        protocolMappers:
+          {{- range . }}
+          - name: {{ printf "audience %s" . | quote }}
+            protocol: openid-connect
+            protocolMapper: oidc-audience-mapper
+            config:
+              included.client.audience: {{ . | quote }}
+              access.token.claim: "true"
+              id.token.claim: "false"
+              introspection.token.claim: "true"
+          {{- end }}
+        {{- end }}
         attributes:
           login_theme: {{ $client.loginTheme | default (printf "coupee-%s" $clientId) | quote }}
           pkce.code.challenge.method: S256
+          {{- if $client.public }}
+          # Back to the app after logout.
+          post.logout.redirect.uris: {{ join "##" $client.redirectUris | quote }}
+          {{- else }}
           # Any page of the site of the app (its home, usually), not only the redirect URIs ("+"). Keycloak separates
           # the URIs with "##".
           post.logout.redirect.uris: {{ prepend $.Values.realm.localPostLogoutRedirectUris (printf "%s/*" (trimSuffix "/" $client.rootUrl)) | join "##" | quote }}
+          {{- end }}
       {{- end }}

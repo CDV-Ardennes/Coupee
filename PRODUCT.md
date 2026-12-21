@@ -11,6 +11,7 @@ web
 Members of the sailing clubs who use the apps of CDV Voile Ardennes:
 - **Bosco:** the people who manage the equipment of an association.
 - **Layline:** sailing referees.
+- **Sillage:** a mobile app (Expo) and its back-office.
 - **Benevolio:** the volunteers of the CVVFCM.
 
 One person can use several of these apps. Coupée gives them one account for all of them: they sign in once, and are signed in to the other apps.
@@ -19,7 +20,7 @@ They meet Coupée only at the moment of signing in (or recovering access), on th
 
 ## Product Purpose
 
-Coupée is the single sign-on of the CDV Voile Ardennes apps: one Keycloak realm (`coupee`) that authenticates Bosco, Layline and Benevolio through OpenID Connect. It exists so that a club member has one account across the apps instead of one per app.
+Coupée is the single sign-on of the CDV Voile Ardennes apps: one Keycloak realm (`coupee`) that authenticates Bosco, Layline, Sillage and Benevolio through OpenID Connect. It exists so that a club member has one account across the apps instead of one per app.
 
 Success: a member signs in without thinking about Coupée, on the page of the app they came for, and moves between apps without signing in again.
 
@@ -29,9 +30,9 @@ Coupée is not a product users choose or learn. Its name is not hidden, but user
 
 ## Operating Context
 
-- **Entry point:** each app redirects to Coupée to sign in (authorization code flow with PKCE, confidential clients), then Coupée sends the user back to `<app>/oidc/check` (Benevolio: also `<app>/a/*`).
+- **Entry point:** each app redirects to Coupée to sign in (authorization code flow with PKCE, confidential clients), then Coupée sends the user back to `<app>/oidc/check` (Benevolio: also `<app>/a/*`). The Sillage mobile app is a public client (`sillage-app`, PKCE, no secret) that comes back to `fr.cdvardennes.sillage://` (or `exp://` in Expo Go); its access tokens carry `sillage` in `aud`, for the Sillage API.
 - **Pages users see:** sign-in, errors, and later account recovery and registration. Emails from Coupée go through the realm's SMTP server.
-- **Apps and their hosts:** Bosco (bosco.cdv-ardennes.fr), Layline (layline.cdv-ardennes.fr), Benevolio (benevolat.cvvfcm.fr).
+- **Apps and their hosts:** Bosco (bosco.cdv-ardennes.fr), Layline (layline.cdv-ardennes.fr), Sillage (sillage.cdv-ardennes.fr), Benevolio (benevolat.cvvfcm.fr).
 - **Hosting:** Coupée runs at coupee.cdv-ardennes.fr, on the club's Kubernetes cluster (Oracle OKE, ARM64), as a Keycloak managed by the Keycloak operator.
 
 ## Capabilities and Constraints
