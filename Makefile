@@ -94,6 +94,7 @@ theme_preview:
 	@echo "Bosco:     $(THEME_PREVIEW_AUTH)bosco"
 	@echo "Layline:   $(THEME_PREVIEW_AUTH)layline"
 	@echo "Benevolio: $(THEME_PREVIEW_AUTH)benevolio"
+	@echo "Sillage:   $(THEME_PREVIEW_AUTH)sillage"
 	@echo "Coupée:    http://localhost:$(THEME_PREVIEW_PORT)/realms/coupee/account"
 	@echo "Emails:    http://localhost:$(THEME_PREVIEW_MAIL_PORT)"
 

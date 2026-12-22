@@ -86,6 +86,14 @@
       "standardFlowEnabled": true,
       "redirectUris": ["*"],
       "attributes": { "login_theme": "coupee-benevolio", "pkce.code.challenge.method": "S256" }
+    },
+    {
+      "clientId": "sillage",
+      "name": "Sillage",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["*"],
+      "attributes": { "login_theme": "coupee-sillage", "pkce.code.challenge.method": "S256" }
     }
   ],
   "users": [

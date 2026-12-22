@@ -1,0 +1,20 @@
+/*
+ * Sillage: the place of its logo in the panel. The tags of the other apps are coloured, so the white name and baseline
+ * can run over them. This logo is white: it must never go under the text.
+ */
+
+/* On a phone: the whole logo, at the top right, above the baseline. In vw, so that a larger text doesn't enlarge it. */
+.login__hero {
+    background-position: right max(var(--space-4), var(--safe-right)) top max(var(--space-5), var(--safe-top));
+    background-size: min(5.5rem, 24vw) auto;
+}
+
+/* Beside the form: large, a third of it past the left edge. The text starts at 54% of the panel, 32vw: the width keeps
+   the logo before it on a tall screen (a tablet in portrait). */
+@media (min-width: 64rem) {
+    .login__hero {
+        --field: min(65vh, 42vw);
+        background-position: left calc(var(--field) / -3) center;
+        background-size: var(--field) auto;
+    }
+}

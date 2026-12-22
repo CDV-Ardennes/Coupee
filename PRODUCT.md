@@ -30,7 +30,7 @@ Coupée is not a product users choose or learn. Its name is not hidden, but user
 
 ## Operating Context
 
-- **Entry point:** each app redirects to Coupée to sign in (authorization code flow with PKCE, confidential clients), then Coupée sends the user back to `<app>/oidc/check` (Benevolio: also `<app>/a/*`). The Sillage mobile app is a public client (`sillage-app`, PKCE, no secret) that comes back to `fr.cdvardennes.sillage://` (or `exp://` in Expo Go); its access tokens carry `sillage` in `aud`, for the Sillage API.
+- **Entry point:** each app redirects to Coupée to sign in (authorization code flow with PKCE, confidential clients), then Coupée sends the user back to `<app>/oidc/check` (Benevolio: also `<app>/a/*`). The Sillage mobile app is a public client (`sillage-app`, PKCE, no secret) that comes back to `fr.cdvardennes.sillage://`; its access tokens carry `sillage` in `aud`, for the Sillage API.
 - **Pages users see:** sign-in, errors, and later account recovery and registration. Emails from Coupée go through the realm's SMTP server.
 - **Apps and their hosts:** Bosco (bosco.cdv-ardennes.fr), Layline (layline.cdv-ardennes.fr), Sillage (sillage.cdv-ardennes.fr), Benevolio (benevolat.cvvfcm.fr).
 - **Hosting:** Coupée runs at coupee.cdv-ardennes.fr, on the club's Kubernetes cluster (Oracle OKE, ARM64), as a Keycloak managed by the Keycloak operator.
@@ -64,6 +64,7 @@ Coupée is not a product users choose or learn. Its name is not hidden, but user
   - CDV Voile Ardennes logo `assets/images/cdv-voile-ardennes-light.svg`.
 - **Layline:** `~/Sites/layline/assets/images/{voile,houle}.svg` (placeholders, not drawn for the login).
 - **Benevolio:** `~/Sites/benevolio/assets/images/brand/mark.svg` (placeholder).
+- **Sillage:** its logo, `mobile/assets/images/logo.svg` in `~/Sites/sillage`: always white and flat (its `DESIGN.md`), so its theme places it clear of the text (`css/sillage.css`).
 - **Not on hand:** no user research, statistics or testimonials. Don't invent any.
 
 ## Product Principles

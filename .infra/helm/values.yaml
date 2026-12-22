@@ -98,16 +98,14 @@ realm:
     sillage:
       name: Sillage
       rootUrl: https://sillage.cdv-ardennes.fr
-      loginTheme: coupee
     sillage-app:
       name: Sillage
       public: true
-      loginTheme: coupee
+      loginTheme: coupee-sillage
       # Its access tokens are for the API of Sillage too: "sillage" in their aud claim.
       audiences:
         - sillage
       redirectUris:
-        # The scheme of the app (app.json), in a development or store build.
+        # The scheme of the app (app.json), in a development or store build. Not exp:// (Expo Go): it would send the
+        # login of a member to any Expo project.
         - fr.cdvardennes.sillage://*
-        # Expo Go, in development.
-        - exp://*
