@@ -13,6 +13,20 @@ spec:
   hostnames:
     - {{ .Values.hostname | quote }}
   rules:
+    # The root is for the users: the account console of the realm. Keycloak would send it to the admin console, which
+    # stays on /admin (master realm). The scheme is set for the redirect to use port 443, whatever the listener's port.
+    - matches:
+        - path:
+            type: Exact
+            value: /
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /realms/{{ .Values.realm.name }}/account/
+            statusCode: 302
     - matches:
         - path:
             type: PathPrefix
