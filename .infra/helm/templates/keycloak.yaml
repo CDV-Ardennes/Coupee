@@ -41,5 +41,9 @@ spec:
 #    tlsSecret: example-tls-secret
   hostname:
     hostname: {{ .Values.hostname }}
+  # The HTTPRoutes expose Keycloak (httproute.yaml). The Ingress the operator creates by default takes over from them on
+  # Traefik: it serves Keycloak over plain HTTP, instead of the redirect to HTTPS.
+  ingress:
+    enabled: false
   proxy:
     headers: xforwarded
