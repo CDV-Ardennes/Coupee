@@ -1,5 +1,5 @@
 # check=skip=InvalidDefaultArgInFrom
-# The Keycloak of Coupée: the Keycloak the operator of the cluster runs, with the login themes of Coupée (themes/),
+# The Keycloak of Coupée: the Keycloak the operator of the cluster runs, with the themes of Coupée (themes/),
 # built ahead for PostgreSQL so that it starts optimized (spec.startOptimized of the Keycloak resource).
 #
 # KEYCLOAK_VERSION is the variable of the organisation, the version of the operator: an image of another version would

@@ -135,8 +135,9 @@ data:
     displayName: {{ .Values.realm.displayName | quote }}
     enabled: true
     # The themes of the Keycloak image of Coupée (.infra/keycloak/themes): coupee when no app is known, coupee-<app>
-    # on the login of each app (login_theme of its client). French only.
+    # on the login of each app (login_theme of its client). The account console is the same for every app. French only.
     loginTheme: coupee
+    accountTheme: coupee
     internationalizationEnabled: true
     supportedLocales:
       - fr

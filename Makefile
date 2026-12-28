@@ -5,7 +5,7 @@ KEYCLOAK_VERSION ?= 26.8.3
 # and loaded into minikube (whatever its container runtime), never pushed. The tag doesn't change with the themes: keycloak_reload restarts Keycloak on a new build.
 KEYCLOAK_IMAGE_REPOSITORY ?= ghcr.io/cdv-ardennes/coupee
 KEYCLOAK_IMAGE_TAG ?= dev
-# The preview of the login themes (theme_preview), outside of minikube.
+# The preview of the themes (theme_preview: login and account console), outside of minikube.
 THEME_PREVIEW_PORT ?= 8181
 # The Google login of the preview: GOOGLE_AUTH_CLIENT_ID and GOOGLE_AUTH_CLIENT_SECRET from the environment, when set
 # (the OAuth client then needs the redirect URI http://localhost:8181/realms/coupee/broker/google/endpoint). Without

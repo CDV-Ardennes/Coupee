@@ -1,86 +1,12 @@
 /*
  * Coupée: the login of Bosco (assets/styles of Bosco: tokens.css, base.css, components.css, app.css) on the pages of
- * keycloak.v2. The first part copies the tokens and the rules of the login of Bosco; the second part restyles the
- * PatternFly 5 components that keycloak.v2 renders (form fields, buttons, alerts) with those tokens.
+ * keycloak.v2. The first part copies the rules of the login of Bosco; the second part restyles the PatternFly 5
+ * components that keycloak.v2 renders (form fields, buttons, alerts). The font and the tokens are in tokens.css.
  *
  * Mobile-first like Bosco: the panel is a band above the form on a phone, the left half of the screen from 64rem.
  */
 
-@font-face {
-    font-family: "Archivo";
-    font-style: normal;
-    font-weight: 400 800;
-    font-display: swap;
-    src: url("../fonts/archivo-latin-ext.woff2") format("woff2");
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-    font-family: "Archivo";
-    font-style: normal;
-    font-weight: 400 800;
-    font-display: swap;
-    src: url("../fonts/archivo-latin.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* Tokens of Bosco (tokens.css): the ones the login uses. */
-:root {
-    color-scheme: light dark;
-
-    --color-ground: light-dark(#eef2f6, #0d1a26);
-    --color-plate: light-dark(#fff, #16263a);
-    --color-sunk: light-dark(#e2e8ef, #122131);
-    --color-ink: light-dark(#0b1f33, #eef3f8);
-    --color-ink-soft: light-dark(#2f4560, #c9d5e2);
-    --color-muted: light-dark(#4f6278, #9fb2c6);
-    --color-line: light-dark(#d3dce6, #263a4f);
-
-    --color-brand: light-dark(#104273, #8cc4ec);
-    --color-brand-hover: light-dark(#1a5690, #b3d9f4);
-    --color-on-brand: light-dark(#fff, #0b1f33);
-
-    --color-rail: light-dark(#104273, #0a2a4a);
-    --color-rail-text: #e6eef6;
-    --color-rail-muted: #a9c3dc;
-
-    --color-red: light-dark(#d7141c, #ff6b72);
-    --color-red-tint: light-dark(#feeced, #3a1d22);
-    --color-red-on-rail: light-dark(#f25655, #ff6b72);
-    --color-available: light-dark(#18804a, #46c47f);
-    --color-available-tint: light-dark(#e2f2e8, #193225);
-    --color-warning: light-dark(#8a5a00, #f0b44c);
-    --color-warning-tint: light-dark(#fdf0d5, #3a2c12);
-
-    --font-text: "Archivo", system-ui, sans-serif;
-    --text-xs: 0.8125rem;
-    --text-sm: 0.875rem;
-    --text-md: 1rem;
-    --text-xl: 1.75rem;
-
-    --space-1: 0.25rem;
-    --space-2: 0.5rem;
-    --space-3: 0.75rem;
-    --space-4: 1rem;
-    --space-5: 1.5rem;
-    --space-6: 2rem;
-    --space-7: 3rem;
-    --space-8: 4rem;
-
-    --radius-plate: 6px;
-    --radius-control: 4px;
-    --band: 10px;
-    --target-min: 2.75rem;
-    --shadow-plate: 0 1px 2px light-dark(rgb(11 31 51 / 0.12), rgb(0 0 0 / 0.5));
-
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-right: env(safe-area-inset-right, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-    --safe-left: env(safe-area-inset-left, 0px);
-
-    --duration: 160ms;
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
-}
+@import url("tokens.css");
 
 /* Base elements of Bosco (base.css). */
 
@@ -507,34 +433,6 @@ body.coupee {
 }
 
 /* PatternFly 5 of keycloak.v2, restyled with the tokens of Bosco. */
-
-/* The globals of PatternFly, in light and dark: the components that the rules below don't restyle still match. */
-:root,
-:root.pf-v5-theme-dark {
-    --pf-v5-global--FontFamily--text: var(--font-text);
-    --pf-v5-global--FontFamily--heading: var(--font-text);
-    --pf-v5-global--FontFamily--redhatfont--text: var(--font-text);
-    --pf-v5-global--FontFamily--redhatfont--heading: var(--font-text);
-    --pf-v5-global--primary-color--100: var(--color-brand);
-    --pf-v5-global--primary-color--200: var(--color-brand-hover);
-    --pf-v5-global--primary-color--dark-100: var(--color-brand);
-    --pf-v5-global--link--Color: var(--color-ink);
-    --pf-v5-global--link--Color--hover: var(--color-ink);
-    --pf-v5-global--link--Color--dark: var(--color-ink);
-    --pf-v5-global--link--Color--dark--hover: var(--color-ink);
-    --pf-v5-global--Color--100: var(--color-ink);
-    --pf-v5-global--Color--200: var(--color-muted);
-    --pf-v5-global--Color--light-100: var(--color-on-brand);
-    --pf-v5-global--BackgroundColor--100: var(--color-plate);
-    --pf-v5-global--BackgroundColor--200: var(--color-ground);
-    --pf-v5-global--BorderColor--100: var(--color-line);
-    --pf-v5-global--BorderColor--200: var(--color-ink-soft);
-    --pf-v5-global--BorderColor--300: var(--color-ink-soft);
-    --pf-v5-global--danger-color--100: var(--color-red);
-    --pf-v5-global--success-color--100: var(--color-available);
-    --pf-v5-global--warning-color--100: var(--color-warning);
-    --pf-v5-global--BorderRadius--sm: var(--radius-control);
-}
 
 /* The fields of Bosco (base.css): a label in semibold, a 44 px field with a 1 px border, the ring of the brand on focus. */
 

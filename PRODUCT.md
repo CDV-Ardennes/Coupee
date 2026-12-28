@@ -31,7 +31,7 @@ Coupée is not a product users choose or learn. Its name is not hidden, but user
 ## Operating Context
 
 - **Entry point:** each app redirects to Coupée to sign in (authorization code flow with PKCE, confidential clients), then Coupée sends the user back to `<app>/oidc/check` (Benevolio: also `<app>/a/*`). The Sillage mobile app is a public client (`sillage-app`, PKCE, no secret) that comes back to `fr.cdvardennes.sillage://`; its access tokens carry `sillage` in `aud`, for the Sillage API.
-- **Pages users see:** sign-in, errors, and later account recovery and registration. Emails from Coupée go through the realm's SMTP server.
+- **Pages users see:** sign-in, errors, and later account recovery and registration. The root of Coupée opens the account console ("Mon compte"): profile, password, devices, linked accounts. Emails from Coupée go through the realm's SMTP server.
 - **Apps and their hosts:** Bosco (bosco.cdv-ardennes.fr), Layline (layline.cdv-ardennes.fr), Sillage (sillage.cdv-ardennes.fr), Benevolio (benevolat.cvvfcm.fr).
 - **Hosting:** Coupée runs at coupee.cdv-ardennes.fr, on the club's Kubernetes cluster (Oracle OKE, ARM64), as a Keycloak managed by the Keycloak operator.
 
@@ -43,6 +43,7 @@ Coupée is not a product users choose or learn. Its name is not hidden, but user
   - the tag image on the left;
   - the name and baseline;
   - the footer links and copyright.
+- **Account console:** the same theme `coupee`, on top of `keycloak.v3`: CSS, logo and messages only, no template and no React code. Keycloak has one account theme per realm, so it shows "Coupée", not an app.
 - **Language:** French only.
 - **Registration:** self-registration is off for now and will be enabled later. How accounts are created until then is undecided.
 - **Password reset:** off in the realm for now, although the mailer is configured.

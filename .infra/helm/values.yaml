@@ -51,7 +51,7 @@ keycloakConfigCli:
   version: 6.6.0
   availabilityTimeout: 540s
 
-# The Keycloak image of Coupée (.infra/keycloak): Keycloak and the login themes. The CI pushes one per commit, tagged
+# The Keycloak image of Coupée (.infra/keycloak): Keycloak and the themes. The CI pushes one per commit, tagged
 # with the commit hash, and gives that hash as the tag; make helm_up builds the tag "dev" in minikube. An empty tag runs
 # the image of the operator, without the themes.
 keycloak:

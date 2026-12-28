@@ -1,0 +1,520 @@
+/*
+ * Coupée: the account console of keycloak.v3 in the style of Bosco (shell.css, base.css, components.css of Bosco): the
+ * navy shell, the content on plates, the fields and buttons of the login. The font, the tokens and the globals of
+ * PatternFly come from the login theme.
+ *
+ * The console is a React application: this file only restyles the PatternFly 5 components it renders. The rules start
+ * with :root to win over the stylesheets the application loads, whatever their order.
+ */
+
+@import url("../../../login/coupee/css/tokens.css");
+
+/* Base */
+
+html {
+    color: var(--color-ink);
+    background: var(--color-ground);
+    -webkit-text-size-adjust: 100%;
+}
+
+:root body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-text);
+}
+
+::selection {
+    background-color: var(--color-brand);
+    color: var(--color-on-brand);
+}
+
+:root :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+}
+
+/* The loading screen. index.ftl has its text in English only: the French one replaces it on screen. */
+:root .keycloak__loading-container {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+}
+
+:root .keycloak__loading-container #loading-text {
+    font-size: 0;
+}
+
+:root .keycloak__loading-container #loading-text::after {
+    content: "Chargement de votre compte…";
+    font-size: var(--text-md);
+}
+
+/* The shell: the bar and the menu, on the navy of Bosco. */
+
+:root .pf-v5-c-page {
+    --pf-v5-c-page--BackgroundColor: var(--color-ground);
+    --pf-v5-c-page__sidebar--BackgroundColor: var(--color-rail);
+    --pf-v5-c-page__sidebar--BoxShadow: none;
+    --pf-v5-c-page__main-section--BackgroundColor: transparent;
+    --pf-v5-c-page__main-section--m-light--BackgroundColor: transparent;
+}
+
+:root .pf-v5-c-masthead {
+    --pf-v5-c-masthead--BackgroundColor: var(--color-rail);
+    --pf-v5-c-masthead--c-toolbar--BackgroundColor: transparent;
+    border-bottom: 1px solid var(--color-rail-line);
+    color: var(--color-rail-text);
+}
+
+:root .pf-v5-c-masthead__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+}
+
+:root .pf-v5-c-masthead__brand img {
+    height: 1.75rem;
+}
+
+:root .pf-v5-c-masthead .pf-v5-c-toolbar {
+    --pf-v5-c-toolbar--BackgroundColor: transparent;
+}
+
+:root .pf-v5-c-masthead :is(.pf-v5-c-button, .pf-v5-c-menu-toggle) {
+    --pf-v5-c-button--m-plain--Color: #fff;
+    --pf-v5-c-button--m-plain--hover--Color: #fff;
+    --pf-v5-c-button--m-plain--focus--Color: #fff;
+    --pf-v5-c-button--m-plain--active--Color: #fff;
+    --pf-v5-c-button--m-link--Color: #fff;
+    --pf-v5-c-button--m-link--hover--Color: #fff;
+    --pf-v5-c-menu-toggle--Color: #fff;
+    --pf-v5-c-menu-toggle__toggle-icon--Color: #fff;
+    --pf-v5-c-menu-toggle__controls--Color: #fff;
+    --pf-v5-c-menu-toggle--m-plain--Color: #fff;
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    color: #fff;
+}
+
+:root .pf-v5-c-masthead :is(.pf-v5-c-button, .pf-v5-c-menu-toggle):hover {
+    background-color: var(--color-rail-hover);
+}
+
+:root .pf-v5-c-masthead .pf-v5-c-menu-toggle::before,
+:root .pf-v5-c-masthead .pf-v5-c-menu-toggle::after {
+    border: 0;
+}
+
+:root :is(.pf-v5-c-masthead, .pf-v5-c-page__sidebar) :focus-visible {
+    outline-color: #fff;
+}
+
+/* On a phone, PatternFly puts the account under the brand: one row here, like the top bar of Bosco. */
+@media (max-width: 47.99rem) {
+    :root .pf-v5-c-masthead {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        min-height: 3.5rem;
+        padding: var(--safe-top) max(var(--space-3), var(--safe-right)) 0 max(var(--space-2), var(--safe-left));
+    }
+
+    :root .pf-v5-c-masthead :is(.pf-v5-c-masthead__toggle, .pf-v5-c-masthead__brand, .pf-v5-c-masthead__content) {
+        flex: none;
+        order: 0;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    :root .pf-v5-c-masthead .pf-v5-c-masthead__brand {
+        margin-inline: var(--space-2) auto;
+    }
+
+    :root .pf-v5-c-masthead .pf-v5-c-toolbar__content-section {
+        flex-wrap: nowrap;
+    }
+}
+
+/* The links of the menu are the ones of the sidebar of Bosco: the current one is white. */
+:root .pf-v5-c-page__sidebar .pf-v5-c-nav {
+    --pf-v5-c-nav__link--Color: var(--color-rail-text);
+    --pf-v5-c-nav__link--hover--Color: #fff;
+    --pf-v5-c-nav__link--focus--Color: #fff;
+    --pf-v5-c-nav__link--active--Color: #fff;
+    --pf-v5-c-nav__link--BackgroundColor: transparent;
+    --pf-v5-c-nav__link--hover--BackgroundColor: var(--color-rail-hover);
+    --pf-v5-c-nav__link--focus--BackgroundColor: var(--color-rail-hover);
+    --pf-v5-c-nav__link--active--BackgroundColor: var(--color-rail-hover);
+    --pf-v5-c-nav__link--m-current--Color: var(--color-rail-current-text);
+    --pf-v5-c-nav__link--m-current--BackgroundColor: var(--color-rail-current);
+    padding: 0 var(--space-4);
+}
+
+:root .pf-v5-c-page__sidebar .pf-v5-c-nav__link {
+    align-items: center;
+    min-height: var(--target-min);
+    margin-bottom: 2px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    font-size: var(--text-md);
+    font-weight: 600;
+    transition: background-color var(--duration) var(--ease);
+}
+
+/* PatternFly draws lines around the links: between them, and on the left of the current one. */
+:root .pf-v5-c-page__sidebar :is(.pf-v5-c-nav__item, .pf-v5-c-nav__link)::before,
+:root .pf-v5-c-page__sidebar .pf-v5-c-nav__link::after {
+    border: 0;
+}
+
+/* A group with the current page: only the page is white, not the button of the group. */
+:root .pf-v5-c-page__sidebar button.pf-v5-c-nav__link,
+:root .pf-v5-c-page__sidebar button.pf-v5-c-nav__link.pf-m-current {
+    background-color: transparent;
+    color: var(--color-rail-text);
+}
+
+:root .pf-v5-c-page__sidebar button.pf-v5-c-nav__link:hover {
+    background-color: var(--color-rail-hover);
+}
+
+:root .pf-v5-c-page__sidebar .pf-v5-c-nav__subnav {
+    padding-inline-start: var(--space-3);
+}
+
+/* Bosco leaves some room above the first link. */
+:root .pf-v5-c-page__sidebar-body {
+    padding-block: var(--space-4);
+}
+
+:root .pf-v5-c-page__sidebar .pf-v5-c-nav__list {
+    padding-block: 0;
+}
+
+/* The page: its title on the ground, its content on a plate. */
+
+:root .pf-v5-c-page__main-section {
+    --pf-v5-c-page__main-section--PaddingTop: var(--space-5);
+    --pf-v5-c-page__main-section--PaddingRight: max(var(--space-4), var(--safe-right));
+    --pf-v5-c-page__main-section--PaddingBottom: var(--space-5);
+    --pf-v5-c-page__main-section--PaddingLeft: max(var(--space-4), var(--safe-left));
+    max-width: 64rem;
+}
+
+:root .pf-v5-c-page__main-section .pf-v5-c-title,
+:root .pf-v5-c-page__main-section .pf-v5-c-content :is(h1, h2) {
+    color: var(--color-ink);
+    font-family: var(--font-text);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+:root .pf-v5-c-page__main-section .pf-v5-c-content h1 {
+    font-size: var(--text-xl);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+:root .pf-v5-c-page__main-section :is(.pf-v5-c-data-list, .pf-v5-c-card, .pf-v5-c-empty-state),
+:root .pf-v5-c-page__main-section > .pf-v5-c-form {
+    border: 0;
+    border-radius: var(--radius-plate);
+    background-color: var(--color-plate);
+    box-shadow: var(--shadow-plate);
+    color: var(--color-ink);
+}
+
+:root .pf-v5-c-page__main-section > .pf-v5-c-form {
+    max-width: 40rem;
+    padding: var(--space-5) var(--space-4);
+}
+
+:root .pf-v5-c-data-list {
+    --pf-v5-c-data-list--BorderTopWidth: 0;
+    --pf-v5-c-data-list__item--BackgroundColor: transparent;
+    --pf-v5-c-data-list__item--BorderBottomColor: var(--color-line);
+    --pf-v5-c-data-list__item--BorderBottomWidth: 1px;
+    overflow: hidden;
+}
+
+:root .pf-v5-c-data-list__item:last-child {
+    --pf-v5-c-data-list__item--BorderBottomWidth: 0;
+}
+
+/* The title of the page and its content are two sections: one gap between them, not two. */
+:root .pf-v5-c-page__main > .pf-v5-c-page__main-section:first-child:has(> .pf-v5-c-content) {
+    --pf-v5-c-page__main-section--PaddingBottom: 0;
+}
+
+/* A section inside a section keeps the margins of the outer one only. */
+:root .pf-v5-c-page__main-section .pf-v5-c-page__main-section {
+    --pf-v5-c-page__main-section--PaddingTop: 0;
+    --pf-v5-c-page__main-section--PaddingRight: 0;
+    --pf-v5-c-page__main-section--PaddingBottom: var(--space-4);
+    --pf-v5-c-page__main-section--PaddingLeft: 0;
+}
+
+/* "Aller à la section", next to the profile: of no use for a single section, whose fields take its place. */
+:root .pf-v5-l-grid__item:has(.pf-v5-c-jump-links__item:only-child) {
+    display: none;
+}
+
+:root .pf-v5-l-grid__item:has(+ .pf-v5-l-grid__item .pf-v5-c-jump-links__item:only-child) {
+    grid-column: 1 / -1;
+}
+
+/* The fields: the ones of the login (login/resources/css/coupee.css). */
+
+:root .pf-v5-c-form__label-text {
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+:root .pf-v5-c-form__label-required {
+    color: var(--color-red);
+}
+
+:root .pf-v5-c-form-control {
+    --pf-v5-c-form-control--BackgroundColor: var(--color-plate);
+    --pf-v5-c-form-control--Color: var(--color-ink);
+    --pf-v5-c-form-control--FontSize: var(--text-md);
+    --pf-v5-c-form-control--before--BorderStyle: solid;
+    --pf-v5-c-form-control--before--BorderTopWidth: 1px;
+    --pf-v5-c-form-control--before--BorderRightWidth: 1px;
+    --pf-v5-c-form-control--before--BorderBottomWidth: 1px;
+    --pf-v5-c-form-control--before--BorderLeftWidth: 1px;
+    --pf-v5-c-form-control--before--BorderTopColor: var(--color-ink-soft);
+    --pf-v5-c-form-control--before--BorderRightColor: var(--color-ink-soft);
+    --pf-v5-c-form-control--before--BorderBottomColor: var(--color-ink-soft);
+    --pf-v5-c-form-control--before--BorderLeftColor: var(--color-ink-soft);
+    --pf-v5-c-form-control--after--BorderStyle: none;
+    min-height: var(--target-min);
+    border-radius: var(--radius-control);
+    transition: box-shadow var(--duration) var(--ease);
+}
+
+:root .pf-v5-c-form-control::before {
+    border-radius: var(--radius-control);
+}
+
+:root .pf-v5-c-form-control > :is(input, select) {
+    min-height: var(--target-min);
+}
+
+:root .pf-v5-c-form-control > :is(input, select, textarea):focus {
+    outline: 0;
+}
+
+:root .pf-v5-c-form-control:focus-within {
+    box-shadow: 0 0 0 2px var(--color-plate), 0 0 0 4px var(--color-brand);
+}
+
+/* The profile marks its errors with the message under the field only. */
+:root .pf-v5-c-form-control:is(.pf-m-error, :has(> [aria-invalid="true"])),
+:root .pf-v5-c-form__group:has(.pf-v5-c-helper-text__item.pf-m-error) .pf-v5-c-form-control {
+    --pf-v5-c-form-control--before--BorderTopColor: var(--color-red);
+    --pf-v5-c-form-control--before--BorderRightColor: var(--color-red);
+    --pf-v5-c-form-control--before--BorderBottomColor: var(--color-red);
+    --pf-v5-c-form-control--before--BorderLeftColor: var(--color-red);
+}
+
+:root .pf-v5-c-form-control:is(.pf-m-readonly, .pf-m-disabled) {
+    --pf-v5-c-form-control--BackgroundColor: var(--color-sunk);
+}
+
+:root .pf-v5-c-helper-text__item.pf-m-error {
+    --pf-v5-c-helper-text__item-icon--Color: var(--color-red);
+    --pf-v5-c-helper-text__item-text--Color: var(--color-red);
+    color: var(--color-red);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+/* The padding of the plate is enough above its first section, whose margin is in a style attribute. */
+:root .pf-v5-c-page__main-section > .pf-v5-c-form .pf-v5-l-grid__item > section:first-child {
+    margin-top: 0 !important;
+}
+
+/* The filter and the pages of a list: on the ground, above its plate. */
+:root .pf-v5-c-page__main-section .pf-v5-c-toolbar {
+    --pf-v5-c-toolbar--BackgroundColor: transparent;
+    --pf-v5-c-toolbar--PaddingTop: 0;
+    --pf-v5-c-toolbar--PaddingBottom: var(--space-3);
+    --pf-v5-c-toolbar__content--PaddingRight: 0;
+    --pf-v5-c-toolbar__content--PaddingLeft: 0;
+}
+
+:root .pf-v5-c-text-input-group {
+    min-height: var(--target-min);
+    border: 1px solid var(--color-ink-soft);
+    border-radius: var(--radius-control) 0 0 var(--radius-control);
+    background-color: var(--color-plate);
+    color: var(--color-ink);
+}
+
+:root .pf-v5-c-text-input-group__text::before,
+:root .pf-v5-c-text-input-group__text::after {
+    border: 0;
+}
+
+:root .pf-v5-c-text-input-group__text-input {
+    color: var(--color-ink);
+}
+
+:root .pf-v5-c-text-input-group__text-input:focus-visible {
+    outline: 0;
+}
+
+:root .pf-v5-c-text-input-group:focus-within {
+    box-shadow: 0 0 0 2px var(--color-plate), 0 0 0 4px var(--color-brand);
+}
+
+:root .pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+    min-height: var(--target-min);
+    border: 1px solid var(--color-ink-soft);
+    border-left: 0;
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background-color: var(--color-plate);
+    color: var(--color-ink);
+}
+
+:root .pf-v5-c-input-group .pf-v5-c-button.pf-m-control::after {
+    border: 0;
+}
+
+:root .pf-v5-c-input-group .pf-v5-c-button.pf-m-control:hover {
+    background-color: var(--color-sunk);
+}
+
+/* A list to choose from looks like a field. */
+:root .pf-v5-c-form .pf-v5-c-menu-toggle {
+    min-height: var(--target-min);
+    border: 1px solid var(--color-ink-soft);
+    border-radius: var(--radius-control);
+    background-color: var(--color-plate);
+    color: var(--color-ink);
+}
+
+:root .pf-v5-c-form .pf-v5-c-menu-toggle::before,
+:root .pf-v5-c-form .pf-v5-c-menu-toggle::after {
+    border: 0;
+}
+
+/* The buttons: navy, bold, 44 px high; the secondary one outlined. */
+
+:root .pf-v5-c-button {
+    --pf-v5-c-button--BorderRadius: var(--radius-control);
+    --pf-v5-c-button--after--BorderRadius: var(--radius-control);
+    --pf-v5-c-button--m-primary--BackgroundColor: var(--color-brand);
+    --pf-v5-c-button--m-primary--Color: var(--color-on-brand);
+    --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--color-brand-hover);
+    --pf-v5-c-button--m-primary--hover--Color: var(--color-on-brand);
+    --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--color-brand-hover);
+    --pf-v5-c-button--m-primary--focus--Color: var(--color-on-brand);
+    --pf-v5-c-button--m-secondary--Color: var(--color-brand);
+    --pf-v5-c-button--m-secondary--hover--Color: var(--color-brand);
+    --pf-v5-c-button--m-secondary--focus--Color: var(--color-brand);
+    --pf-v5-c-button--m-secondary--after--BorderColor: var(--color-brand);
+    --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--color-brand);
+    --pf-v5-c-button--m-secondary--focus--after--BorderColor: var(--color-brand);
+    --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--color-sunk);
+    --pf-v5-c-button--m-link--Color: var(--color-brand);
+    --pf-v5-c-button--m-link--hover--Color: var(--color-brand-hover);
+    --pf-v5-c-button--m-link--focus--Color: var(--color-brand-hover);
+    --pf-v5-c-button--m-danger--BackgroundColor: var(--color-red);
+    --pf-v5-c-button--m-danger--Color: light-dark(#fff, #0b1f33);
+    --pf-v5-c-button--m-danger--hover--BackgroundColor: var(--color-red);
+    --pf-v5-c-button--m-danger--hover--Color: light-dark(#fff, #0b1f33);
+}
+
+:root .pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-danger, .pf-m-link:not(.pf-m-inline)) {
+    min-height: var(--target-min);
+    font-weight: 700;
+    transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+/* The small buttons of the lists: the details of a line, the pages. */
+:root .pf-v5-c-page__main-section :is(.pf-v5-c-button.pf-m-plain, .pf-v5-c-menu-toggle) {
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+}
+
+:root .pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-danger) {
+    --pf-v5-c-button--after--BorderWidth: 2px;
+    --pf-v5-c-button--hover--after--BorderWidth: 2px;
+    --pf-v5-c-button--focus--after--BorderWidth: 2px;
+    padding-inline: var(--space-5);
+}
+
+/* The messages: a tinted plate with a border in the colour of the message. */
+
+:root .pf-v5-c-alert {
+    --pf-v5-c-alert--BorderTopWidth: 0;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background-color: var(--color-plate);
+    color: var(--color-ink);
+}
+
+:root .pf-v5-c-alert.pf-m-danger {
+    --pf-v5-c-alert__icon--Color: var(--color-red);
+    border-color: var(--color-red);
+    background-color: var(--color-red-tint);
+}
+
+:root .pf-v5-c-alert.pf-m-success {
+    --pf-v5-c-alert__icon--Color: var(--color-available);
+    border-color: var(--color-available);
+    background-color: var(--color-available-tint);
+}
+
+:root .pf-v5-c-alert.pf-m-warning {
+    --pf-v5-c-alert__icon--Color: var(--color-warning);
+    border-color: var(--color-warning);
+    background-color: var(--color-warning-tint);
+}
+
+:root .pf-v5-c-alert__title {
+    color: var(--color-ink);
+    font-weight: 600;
+}
+
+/* What opens over the page: the menus and the dialogs. */
+
+:root :is(.pf-v5-c-menu, .pf-v5-c-modal-box) {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-plate);
+    background-color: var(--color-plate);
+    color: var(--color-ink);
+}
+
+:root .pf-v5-c-menu__item {
+    min-height: var(--target-min);
+    color: var(--color-ink);
+}
+
+:root .pf-v5-c-modal-box__title {
+    font-family: var(--font-text);
+    font-weight: 700;
+}
+
+@media (min-width: 48rem) {
+    :root .pf-v5-c-page__main-section {
+        --pf-v5-c-page__main-section--PaddingRight: var(--space-6);
+        --pf-v5-c-page__main-section--PaddingLeft: var(--space-6);
+    }
+
+    :root .pf-v5-c-page__main-section > .pf-v5-c-form {
+        padding: var(--space-5);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root :is(.pf-v5-c-nav__link, .pf-v5-c-button, .pf-v5-c-form-control) {
+        transition: none;
+    }
+}

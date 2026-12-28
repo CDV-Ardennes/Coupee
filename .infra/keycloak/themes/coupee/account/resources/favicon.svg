@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- The tag of Coupée (login/resources/img/tags.svg) at the size of a tab: the hull with its opening, and the gangway. -->
+<rect width="64" height="64" rx="12" fill="#104273"/>
+<path d="M0 25L27 22V32H39V20L58 13Q56 38 44 49Q41 52 36 52L0 55Z" fill="#8cc4ec"/>
+<path d="M27 28L62 46L58 53L24 35Z" fill="#f25655"/>
+</svg>

@@ -3,6 +3,7 @@
   "displayName": "Coupée",
   "enabled": true,
   "loginTheme": "coupee",
+  "accountTheme": "coupee",
   "internationalizationEnabled": true,
   "supportedLocales": ["fr"],
   "defaultLocale": "fr",
@@ -104,6 +105,7 @@
       "firstName": "Pré",
       "lastName": "Visualisation",
       "enabled": true,
+      "realmRoles": ["default-roles-coupee"],
       "credentials": [{ "type": "password", "value": "preview", "temporary": false }]
     }
   ]
