@@ -1,0 +1,87 @@
+{{- with .Values.database.backup }}
+{{- if .enabled }}
+{{- $fullname := include "helm.fullname" $ }}
+# The backups of the database: the WAL as it is written, and a base backup every day. The Barman Cloud plugin of the
+# cluster does the work: cdv-kubernetes-cluster installs it, with the ObjectStore kind.
+# A restore is never done in place: it is a new Cluster with bootstrap.recovery from this ObjectStore, applied by hand.
+#
+# "helm uninstall" keeps these resources with the database: it would go on archiving its WAL, to a store that is gone,
+# until its volume is full.
+---
+# Its own Secret, which only the ObjectStore reads: this key also opens the state of the infrastructure.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $fullname }}-database-backup
+  labels:
+    {{- include "helm.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: database-backup
+  annotations:
+    helm.sh/resource-policy: keep
+type: Opaque
+stringData:
+  ACCESS_KEY_ID: {{ required "database.backup.accessKey is required" .accessKey | quote }}
+  SECRET_ACCESS_KEY: {{ required "database.backup.secretKey is required" .secretKey | quote }}
+  REGION: {{ required "database.backup.region is required" .region | quote }}
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: {{ $fullname }}-database-backup
+  labels:
+    {{- include "helm.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: database-backup
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  # The database can be restored at any time of this period. The plugin deletes the older backups and WAL.
+  retentionPolicy: {{ .retention }}
+  configuration:
+    # The plugin adds a folder with the name of the Cluster.
+    destinationPath: {{ required "database.backup.destinationPath is required" .destinationPath }}
+    endpointURL: {{ required "database.backup.endpointUrl is required" .endpointUrl }}
+    s3Credentials:
+      accessKeyId:
+        name: {{ $fullname }}-database-backup
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: {{ $fullname }}-database-backup
+        key: SECRET_ACCESS_KEY
+      region:
+        name: {{ $fullname }}-database-backup
+        key: REGION
+    # A WAL segment is 16 MB, and PostgreSQL closes one every 5 minutes when it writes.
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+  # The sidecar that the plugin adds to the pod of the database.
+  instanceSidecarConfiguration:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: {{ $fullname }}-database-daily
+  labels:
+    {{- include "helm.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: database-backup
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  schedule: {{ .schedule | quote }}
+  # A first base backup at the creation: the WAL archive alone can't be restored.
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: {{ $fullname }}-database
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+{{- end }}
+{{- end }}

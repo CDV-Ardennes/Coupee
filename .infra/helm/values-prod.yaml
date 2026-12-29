@@ -1,5 +1,6 @@
 # Production on OKE (deploy.yaml). The secrets are not here: the workflow passes them in a second values file:
-# admin.{password,email} and mailer.{host,port,username,password,encryption}, from the secrets of the environment "prod".
+# admin.{password,email} and mailer.{host,port,username,password,encryption}, from the secrets of the environment "prod",
+# and database.backup.{accessKey,secretKey}, from the secrets of the organisation.
 hostname: coupee.cdv-ardennes.fr
 
 gateway:
@@ -14,6 +15,12 @@ admin:
 database:
   storageClass: longhorn-cnpg
   size: 2Gi
+  backup:
+    enabled: true
+    # The backups of every app of the cluster go there, in one folder per database: here, coupee-database.
+    destinationPath: s3://cdv08-terraform-state/postgres-backups/
+    endpointUrl: https://s3.fr-par.scw.cloud
+    region: fr-par
 
 mailer:
   enabled: true
