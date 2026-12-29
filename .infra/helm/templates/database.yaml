@@ -27,6 +27,14 @@ spec:
     {{- with .Values.database.storageClass }}
     storageClass: {{ . }}
     {{- end }}
+  {{- if .Values.database.backup.enabled }}
+  # The Barman Cloud plugin archives the WAL to the object store of database-backup.yaml.
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: {{ $fullname }}-database-backup
+  {{- end }}
   bootstrap:
     initdb:
       database: {{ .Values.database.name }}

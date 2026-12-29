@@ -20,6 +20,19 @@ database:
   size: 1Gi
   # Empty: default StorageClass of the cluster.
   storageClass: ""
+  # Backups to an S3 bucket (database-backup.yaml). Disabled: they need the Barman Cloud plugin of CloudNativePG on the
+  # cluster, which minikube doesn't have.
+  backup:
+    enabled: false
+    destinationPath: ""
+    endpointUrl: ""
+    region: ""
+    accessKey: ""
+    secretKey: ""
+    # One period only, in days, weeks or months: 14d, 2w, 1m.
+    retention: 2w
+    # 6 fields, the seconds first, in UTC: every day at 01:15, after the backup of Bosco at 01:00.
+    schedule: "0 15 1 * * *"
 
 # SMTP server of the realm (password reset, email verification). Disabled: Keycloak sends no mail.
 mailer:
