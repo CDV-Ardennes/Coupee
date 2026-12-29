@@ -37,7 +37,7 @@ Coupée is not a product users choose or learn. Its name is not hidden, but user
 
 ## Capabilities and Constraints
 
-- **Engine:** Keycloak 26 (the version is the organisation's `KEYCLOAK_VERSION`).
+- **Engine:** Keycloak 26 (the version is `keycloakVersion` in `.infra/helm/values.yaml`, raised by Renovate).
 - **Login pages:** a Keycloak login theme: FreeMarker templates on top of `keycloak.v2`, with PatternFly 5 underneath. Theme sources are in `.infra/keycloak/themes`, shipped in the Coupée image `ghcr.io/cdv-ardennes/coupee`.
 - **One theme per app:** a base theme `coupee`, and one child theme per app (`coupee-<app>`) selected by the client's `login_theme`. Only three things change from one app to another:
   - the tag image on the left;

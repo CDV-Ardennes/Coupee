@@ -2,8 +2,7 @@
 # The Keycloak of Coupée: the Keycloak the operator of the cluster runs, with the themes of Coupée (themes/),
 # built ahead for PostgreSQL so that it starts optimized (spec.startOptimized of the Keycloak resource).
 #
-# KEYCLOAK_VERSION is the variable of the organisation, the version of the operator: an image of another version would
-# not match what the operator expects.
+# KEYCLOAK_VERSION is keycloakVersion of the chart (.infra/helm/values.yaml): the Makefile and deploy.yaml pass it.
 ARG KEYCLOAK_VERSION
 
 FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS builder

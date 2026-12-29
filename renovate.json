@@ -1,0 +1,27 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The versions of the chart under a \"# renovate: datasource=… depName=…\" comment",
+      "managerFilePatterns": ["/^\\.infra/helm/values\\.yaml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\n\\s*\\w+: (?<currentValue>\\S+)"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "A patch of Keycloak merges itself once the CI passes, and deploys. A minor or a major waits for a review of its upgrade notes.",
+      "matchPackageNames": ["quay.io/keycloak/keycloak"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    {
+      "description": "The releases of keycloak-config-cli are tagged v6.6.0, the chart writes 6.6.0.",
+      "matchPackageNames": ["adorsys/keycloak-config-cli"],
+      "extractVersion": "^v(?<version>.+)$"
+    }
+  ]
+}
