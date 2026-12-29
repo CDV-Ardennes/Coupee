@@ -41,13 +41,17 @@ google:
   clientId: ""
   clientSecret: ""
 
-# Version of Keycloak the operator of the cluster runs. In CI: the variable KEYCLOAK_VERSION of the organisation.
+# Version of Keycloak: of the image of Coupée (.infra/keycloak), and its major picks the build of keycloak-config-cli.
+# Written here only: the Makefile and deploy.yaml read it, Renovate raises it (renovate.json). The operator of the
+# cluster (cdv-kubernetes-cluster) follows: Keycloak asks for the image first, the operator after.
+# renovate: datasource=docker depName=quay.io/keycloak/keycloak
 keycloakVersion: 26.8.3
 
 keycloakConfigCli:
   # The tag is <version>-<major of keycloakVersion>: the latest build of keycloak-config-cli for that Keycloak.
   # Fully qualified: CRI-O on OKE refuses short names.
   repository: docker.io/adorsys/keycloak-config-cli
+  # renovate: datasource=github-releases depName=adorsys/keycloak-config-cli
   version: 6.6.0
   availabilityTimeout: 540s
 

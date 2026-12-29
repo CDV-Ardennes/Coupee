@@ -1,4 +1,4 @@
-# Production on OKE (deploy.yaml), which also sets keycloakVersion from the variable KEYCLOAK_VERSION. The secrets are not here: the workflow passes them in a second values file:
+# Production on OKE (deploy.yaml). The secrets are not here: the workflow passes them in a second values file:
 # admin.{password,email} and mailer.{host,port,username,password,encryption}, from the secrets of the environment "prod".
 hostname: coupee.cdv-ardennes.fr
 

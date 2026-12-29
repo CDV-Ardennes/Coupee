@@ -1,5 +1,5 @@
-# Version of Keycloak: of the operator on minikube, and of keycloak-config-cli (keycloakVersion in the chart).
-KEYCLOAK_VERSION ?= 26.8.3
+# Version of Keycloak: keycloakVersion of the chart, where it is written. Also the operator of minikube.
+KEYCLOAK_VERSION ?= $(shell sed -n 's/^keycloakVersion: *//p' .infra/helm/values.yaml)
 
 # The Keycloak image of Coupée (.infra/keycloak): the image of the CI, with the tag "dev", built by the Docker of the host
 # and loaded into minikube (whatever its container runtime), never pushed. The tag doesn't change with the themes: keycloak_reload restarts Keycloak on a new build.

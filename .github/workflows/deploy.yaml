@@ -18,8 +18,6 @@ permissions:
 
 env:
   HELM_VERSION: v4.2.2
-  # The version of Keycloak the operator of the cluster runs (cdv-kubernetes-cluster).
-  KEYCLOAK_VERSION: ${{ vars.KEYCLOAK_VERSION }}
 
 jobs:
   chart:
@@ -44,13 +42,12 @@ jobs:
       - name: Lint
         run: |
           helm lint .infra/helm
-          helm lint .infra/helm -f .infra/helm/values-prod.yaml -f "$RUNNER_TEMP/secrets.json" \
-            --set-string keycloakVersion="$KEYCLOAK_VERSION"
+          helm lint .infra/helm -f .infra/helm/values-prod.yaml -f "$RUNNER_TEMP/secrets.json"
 
       - name: Validate against the schemas of Kubernetes, CloudNativePG, Keycloak and the Gateway API
         run: |
           helm template coupee .infra/helm --namespace coupee \
-            -f .infra/helm/values-prod.yaml -f "$RUNNER_TEMP/secrets.json" --set-string keycloakVersion="$KEYCLOAK_VERSION" \
+            -f .infra/helm/values-prod.yaml -f "$RUNNER_TEMP/secrets.json" \
             | docker run --rm -i ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary \
                 -schema-location default \
                 -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' -
@@ -65,6 +62,12 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v7
+
+      # The version of Keycloak is written in the chart only: the image is built on the Keycloak the chart deploys.
+      - id: keycloak
+        run: |
+          version=$(yq --exit-status '.keycloakVersion' .infra/helm/values.yaml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - if: github.event_name != 'pull_request'
         uses: docker/setup-qemu-action@v4
@@ -92,7 +95,7 @@ jobs:
           platforms: ${{ github.event_name != 'pull_request' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
           push: ${{ github.event_name != 'pull_request' }}
           build-args: |
-            KEYCLOAK_VERSION=${{ env.KEYCLOAK_VERSION }}
+            KEYCLOAK_VERSION=${{ steps.keycloak.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
@@ -224,6 +227,6 @@ jobs:
         run: |
           trap 'rm -f "$RUNNER_TEMP/secrets.json"' EXIT
           helm upgrade --install coupee .infra/helm --namespace "$NAMESPACE" --create-namespace \
-            -f .infra/helm/values-prod.yaml -f "$RUNNER_TEMP/secrets.json" --set-string keycloakVersion="$KEYCLOAK_VERSION" \
+            -f .infra/helm/values-prod.yaml -f "$RUNNER_TEMP/secrets.json" \
             --set-string keycloak.image.tag="$KEYCLOAK_IMAGE_TAG" \
             --history-max 3 --wait --rollback-on-failure --timeout 15m
