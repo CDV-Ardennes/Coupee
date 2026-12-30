@@ -91,12 +91,13 @@ theme_preview:
 		-e GOOGLE_AUTH_CLIENT_ID -e GOOGLE_AUTH_CLIENT_SECRET \
 		quay.io/keycloak/keycloak:$(KEYCLOAK_VERSION) start-dev --import-realm > /dev/null
 	@until curl -sf -o /dev/null http://localhost:$(THEME_PREVIEW_PORT)/realms/coupee; do sleep 2; done
-	@echo "Bosco:     $(THEME_PREVIEW_AUTH)bosco"
-	@echo "Layline:   $(THEME_PREVIEW_AUTH)layline"
-	@echo "Benevolio: $(THEME_PREVIEW_AUTH)benevolio"
-	@echo "Sillage:   $(THEME_PREVIEW_AUTH)sillage"
-	@echo "Coupée:    http://localhost:$(THEME_PREVIEW_PORT)/realms/coupee/account"
-	@echo "Emails:    http://localhost:$(THEME_PREVIEW_MAIL_PORT)"
+	@echo "Bosco:      $(THEME_PREVIEW_AUTH)bosco"
+	@echo "Layline:    $(THEME_PREVIEW_AUTH)layline"
+	@echo "Benevolio:  $(THEME_PREVIEW_AUTH)benevolio"
+	@echo "Sillage:    $(THEME_PREVIEW_AUTH)sillage"
+	@echo "Branle-bas: $(THEME_PREVIEW_AUTH)branle-bas"
+	@echo "Coupée:     http://localhost:$(THEME_PREVIEW_PORT)/realms/coupee/account"
+	@echo "Emails:     http://localhost:$(THEME_PREVIEW_MAIL_PORT)"
 
 .PHONY: theme_preview_stop
 theme_preview_stop:

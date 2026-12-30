@@ -13,6 +13,7 @@ Members of the sailing clubs who use the apps of CDV Voile Ardennes:
 - **Layline:** sailing referees.
 - **Sillage:** a mobile app (Expo) and its back-office.
 - **Benevolio:** the volunteers of the CVVFCM.
+- **Branle-bas:** the members of an association, who share offers (seats in a car, a place on a boat) and answer its calls for volunteers.
 
 One person can use several of these apps. Coupée gives them one account for all of them: they sign in once, and are signed in to the other apps.
 
@@ -20,7 +21,7 @@ They meet Coupée only at the moment of signing in (or recovering access), on th
 
 ## Product Purpose
 
-Coupée is the single sign-on of the CDV Voile Ardennes apps: one Keycloak realm (`coupee`) that authenticates Bosco, Layline, Sillage and Benevolio through OpenID Connect. It exists so that a club member has one account across the apps instead of one per app.
+Coupée is the single sign-on of the CDV Voile Ardennes apps: one Keycloak realm (`coupee`) that authenticates Bosco, Layline, Sillage, Branle-bas and Benevolio through OpenID Connect. It exists so that a club member has one account across the apps instead of one per app.
 
 Success: a member signs in without thinking about Coupée, on the page of the app they came for, and moves between apps without signing in again.
 
@@ -32,7 +33,7 @@ Coupée is not a product users choose or learn. Its name is not hidden, but user
 
 - **Entry point:** each app redirects to Coupée to sign in (authorization code flow with PKCE, confidential clients), then Coupée sends the user back to `<app>/oidc/check` (Benevolio: also `<app>/a/*`). The Sillage mobile app is a public client (`sillage-app`, PKCE, no secret) that comes back to `fr.cdvardennes.sillage://`; its access tokens carry `sillage` in `aud`, for the Sillage API.
 - **Pages users see:** sign-in, errors, and later account recovery and registration. The root of Coupée opens the account console ("Mon compte"): profile, password, devices, linked accounts. Emails from Coupée go through the realm's SMTP server.
-- **Apps and their hosts:** Bosco (bosco.cdv-ardennes.fr), Layline (layline.cdv-ardennes.fr), Sillage (sillage.cdv-ardennes.fr), Benevolio (benevolat.cvvfcm.fr).
+- **Apps and their hosts:** Bosco (bosco.cdv-ardennes.fr), Layline (layline.cdv-ardennes.fr), Sillage (sillage.cdv-ardennes.fr), Branle-bas (branle-bas.cdv-ardennes.fr), Benevolio (benevolat.cvvfcm.fr).
 - **Hosting:** Coupée runs at coupee.cdv-ardennes.fr, on the club's Kubernetes cluster (Oracle OKE, ARM64), as a Keycloak managed by the Keycloak operator.
 
 ## Capabilities and Constraints
@@ -47,7 +48,7 @@ Coupée is not a product users choose or learn. Its name is not hidden, but user
 - **Language:** French only.
 - **Registration:** self-registration is off for now and will be enabled later. How accounts are created until then is undecided.
 - **Password reset:** off in the realm for now, although the mailer is configured.
-- **Content still to confirm:** the Layline and Benevolio tag images, baselines, footer links and copyright are placeholders.
+- **Content still to confirm:** the Layline, Benevolio and Branle-bas tag images, baselines, footer links and copyright are placeholders.
 
 ## Brand Commitments
 
@@ -66,6 +67,7 @@ Coupée is not a product users choose or learn. Its name is not hidden, but user
 - **Layline:** `~/Sites/layline/assets/images/{voile,houle}.svg` (placeholders, not drawn for the login).
 - **Benevolio:** `~/Sites/benevolio/assets/images/brand/mark.svg` (placeholder).
 - **Sillage:** its logo, `mobile/assets/images/logo.svg` in `~/Sites/sillage`: always white and flat (its `DESIGN.md`), so its theme places it clear of the text (`css/sillage.css`).
+- **Branle-bas:** no logo yet; its tag, a ship's bell, was drawn here for the login (placeholder).
 - **Not on hand:** no user research, statistics or testimonials. Don't invent any.
 
 ## Product Principles

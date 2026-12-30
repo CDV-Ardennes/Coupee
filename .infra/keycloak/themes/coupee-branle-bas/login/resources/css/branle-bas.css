@@ -1,0 +1,14 @@
+/*
+ * Branle-bas: its name on one line. A browser may break a line after a hyphen, and the name is too wide for the panel
+ * at the size of the other apps.
+ */
+.login__brand {
+    white-space: nowrap;
+}
+
+/* Beside the form: the name has 46% of the panel, 27vw, minus the padding. */
+@media (min-width: 64rem) {
+    .login__brand {
+        font-size: min(4.5rem, 4.4vw);
+    }
+}

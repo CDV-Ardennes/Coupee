@@ -105,6 +105,9 @@ realm:
     layline:
       name: Layline
       rootUrl: https://layline.cdv-ardennes.fr
+    branle-bas:
+      name: Branle-bas
+      rootUrl: https://branle-bas.cdv-ardennes.fr
     benevolio:
       name: Benevolio
       rootUrl: https://benevolat.cvvfcm.fr

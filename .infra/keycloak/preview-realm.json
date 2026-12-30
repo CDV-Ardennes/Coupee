@@ -95,6 +95,14 @@
       "standardFlowEnabled": true,
       "redirectUris": ["*"],
       "attributes": { "login_theme": "coupee-sillage", "pkce.code.challenge.method": "S256" }
+    },
+    {
+      "clientId": "branle-bas",
+      "name": "Branle-bas",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["*"],
+      "attributes": { "login_theme": "coupee-branle-bas", "pkce.code.challenge.method": "S256" }
     }
   ],
   "users": [

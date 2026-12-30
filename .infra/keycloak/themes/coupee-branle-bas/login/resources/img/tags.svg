@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-96 94 626 848">
+<!--
+  Branle-bas: the bell of a ship, which calls the crew on deck. Drawn like the tags of Bosco: two flat shapes in the
+  gradients of the CDV Voile Ardennes logo, the bell in blue, its clapper in red; the purple is where they overlap.
+-->
+<defs>
+<radialGradient id="blue" cx="0.1" cy="1" r="1.2"><stop offset="0" stop-color="#34448C"/><stop offset="0.18" stop-color="#2D5698"/><stop offset="0.6" stop-color="#237CB4"/><stop offset="1" stop-color="#229DCB"/></radialGradient>
+<linearGradient id="red" x1="0.8" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#F25655"/><stop offset="0.45" stop-color="#ED1C24"/><stop offset="1" stop-color="#910F14"/></linearGradient>
+<linearGradient id="purple" x2="0" y2="1"><stop offset="0" stop-color="#301D63"/><stop offset="1" stop-color="#3D1758"/></linearGradient>
+<path id="bell" fill-rule="evenodd" clip-rule="evenodd" transform="translate(205 500) rotate(-16)" d="M-62,-290A62,62 0 1,1 62,-290L62,-240Q158,-214 166,-70Q172,70 236,160Q252,184 252,206Q252,228 230,228L-230,228Q-252,228 -252,206Q-252,184 -236,160Q-172,70 -166,-70Q-158,-214 -62,-240ZM-28,-290a28,28 0 1,0 56,0a28,28 0 1,0 -56,0Z"/>
+<path id="clapper" transform="translate(205 500) rotate(-28)" d="M-24,-96Q-24,-120 0,-120Q24,-120 24,-96L24,207A84,84 0 1,1 -24,207Z"/>
+<clipPath id="overlap"><use href="#bell"/></clipPath>
+</defs>
+<use href="#bell" fill="url(#blue)"/>
+<use href="#clapper" fill="url(#red)"/>
+<use href="#clapper" fill="url(#purple)" clip-path="url(#overlap)"/>
+</svg>
